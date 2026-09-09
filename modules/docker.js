@@ -673,6 +673,15 @@ async function runDocker(args) {
   }
 }
 
+// Like runDocker, but rethrows on failure instead of swallowing it. Callers
+// that need to distinguish "command failed" from "command succeeded with
+// empty output" (e.g. image-update digest checks and auto-restarts) must use
+// this — runDocker's silent '' on failure looks identical to a real empty result.
+async function runDockerStrict(args) {
+  const { stdout } = await execAsync(`"${findDocker()}" ${args}`, { timeout: 20000 });
+  return stdout.trim();
+}
+
 function statAccessInfo(targetPath) {
   try {
     const st = fs.statSync(targetPath);
@@ -2466,6 +2475,7 @@ module.exports = {
   collectDockerVolumes,
   getComposeSyntheticDetail,
   runDocker,
+  runDockerStrict,
   applyImageUpdate,
   getContainerComposeInfo,
   handleApi,

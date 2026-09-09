@@ -15,6 +15,7 @@ const UPDATE_STATE_FILE  = path.join(__dirname, '..', 'data', 'image-update-stat
 let logError    = () => {};
 let logInfo     = () => {};
 let runDocker   = async () => '';
+let runDockerStrict = async () => { throw new Error('runDockerStrict not configured'); };
 let DOCKER      = 'docker';
 let getSettings = () => ({});
 
@@ -26,6 +27,7 @@ function setDependencies(deps = {}) {
   if (deps.logError)    logError    = deps.logError;
   if (deps.logInfo)     logInfo     = deps.logInfo;
   if (deps.runDocker)   runDocker   = deps.runDocker;
+  if (deps.runDockerStrict) runDockerStrict = deps.runDockerStrict;
   if (deps.DOCKER)      DOCKER      = deps.DOCKER;
   if (deps.getSettings) getSettings = deps.getSettings;
 }
@@ -246,14 +248,16 @@ async function getBearerToken(wwwAuthenticate, repository, basicAuth) {
 // ─── Local image digest ───────────────────────────────────────────────────────
 
 async function getLocalDigest(imageRef) {
-  try {
-    const out = await runDocker(`inspect --format "{{index .RepoDigests 0}}" ${imageRef}`);
-    const line = (out || '').trim().split('\n')[0].trim();
-    if (!line || line === '<no value>') return null;
-    // format: repo@sha256:abc
-    const at = line.lastIndexOf('@');
-    return at !== -1 ? line.slice(at + 1) : null;
-  } catch { return null; }
+  // Uses the strict runner so a docker CLI failure (timeout, daemon busy) is
+  // distinguishable from a real "no digest" result — runDocker swallows
+  // errors into '', which used to look identical to a genuinely empty digest
+  // and made update detection silently skip images under host load.
+  const out = await runDockerStrict(`inspect --format "{{index .RepoDigests 0}}" ${imageRef}`);
+  const line = (out || '').trim().split('\n')[0].trim();
+  if (!line || line === '<no value>') return null;
+  // format: repo@sha256:abc
+  const at = line.lastIndexOf('@');
+  return at !== -1 ? line.slice(at + 1) : null;
 }
 
 // ─── Scan all running containers for updates ─────────────────────────────────
@@ -349,31 +353,92 @@ async function pullImage(imageRef) {
 
 // ─── Scheduler ───────────────────────────────────────────────────────────────
 
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+// Polls `docker info` so a scheduled check doesn't race Container Manager/dockerd
+// still starting up right after a NAS boot. Gives up after ~2 minutes.
+async function waitForDockerReady() {
+  const maxAttempts = 8;
+  const delayMs = 15 * 1000;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      await runDockerStrict('info');
+      return true;
+    } catch {
+      if (attempt < maxAttempts) await sleep(delayMs);
+    }
+  }
+  return false;
+}
+
+const STARTUP_GRACE_MS = 3 * 60 * 1000;
+
+// Plain interval mode: run every N hours, anchored on when the scan last
+// actually ran (persisted to disk), not on process start time — otherwise a
+// daily service restart resets the countdown every time and the scan never
+// gets far enough to fire.
+function msUntilNextInterval(hours, lastRun) {
+  const intervalMs = hours * 60 * 60 * 1000;
+  const elapsed = lastRun ? Date.now() - lastRun : intervalMs;
+  const overdue = elapsed >= intervalMs;
+  // On a NAS that powers off overnight, the process restarts at boot and the
+  // scan is almost always "overdue" (a full interval elapsed while it was
+  // off) — firing it at ms=0 races the Docker/Container Manager service,
+  // which may not have finished starting yet, causing silent failures on
+  // some days but not others. Give it a grace period instead.
+  return overdue ? STARTUP_GRACE_MS : Math.max(0, Math.min(intervalMs, intervalMs - elapsed));
+}
+
+// Fixed-time-of-day mode: run once daily at `atHour` local time, catching up
+// (after the same startup grace period) if the target time was missed since
+// the last run — e.g. the NAS was powered off through the target hour.
+function msUntilNextAtHour(atHour, lastRun) {
+  const now = Date.now();
+  const nowD = new Date(now);
+  const todayTarget = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate(), atHour, 0, 0, 0).getTime();
+  const latestTarget = todayTarget <= now ? todayTarget : todayTarget - 86400000;
+  const overdue = !lastRun || lastRun < latestTarget;
+  if (overdue) return STARTUP_GRACE_MS;
+  const nextTarget = todayTarget > now ? todayTarget : todayTarget + 86400000;
+  return Math.max(0, nextTarget - now);
+}
+
 let _scheduleTimer = null;
 
 function scheduleImageUpdateCheck() {
   if (_scheduleTimer) { clearTimeout(_scheduleTimer); _scheduleTimer = null; }
   const settings = getSettings();
   const hours = settings.imageUpdateIntervalHours;
-  if (!hours || hours <= 0) return;
+  const atHour = settings.imageUpdateAtHour;
+  const useAtHour = Number.isInteger(atHour) && atHour >= 0 && atHour <= 23;
+  if (!useAtHour && (!hours || hours <= 0)) return;
 
-  const intervalMs = hours * 60 * 60 * 1000;
-  // Base the next run on when the scan last actually ran (persisted to disk),
-  // not on process start time — otherwise a daily service restart resets the
-  // countdown every time and the scan never gets far enough to fire.
   const lastRun = readLastRun();
-  const elapsed = lastRun ? Date.now() - lastRun : intervalMs;
-  const ms = Math.max(0, Math.min(intervalMs, intervalMs - elapsed));
+  const ms = useAtHour ? msUntilNextAtHour(atHour, lastRun) : msUntilNextInterval(hours, lastRun);
 
-  logInfo('Image update check scheduled', { nextRunInMinutes: Math.round(ms / 60000) });
+  logInfo('Image update check scheduled', { nextRunInMinutes: Math.round(ms / 60000), mode: useAtHour ? `daily@${atHour}:00` : `every ${hours}h` });
 
   _scheduleTimer = setTimeout(async () => {
-    writeLastRun(Date.now());
     logInfo('Running scheduled image update check');
     appendLog(['─── Scheduled scan started ───']);
+    const dockerReady = await waitForDockerReady();
+    if (!dockerReady) {
+      // Don't mark lastRun — leave the check "overdue" so the next
+      // reschedule retries again after another short grace period instead
+      // of waiting a full interval.
+      appendLog(['Scan skipped: Docker daemon did not become ready in time']);
+      logError('Scheduled image update check skipped: Docker not ready');
+      scheduleImageUpdateCheck(); // reschedule
+      return;
+    }
+    writeLastRun(Date.now());
     try {
       const results = await scanUpdates();
       const updates = results.filter(r => r.updateAvailable);
+      const errored = results.filter(r => r.error);
+      if (errored.length) {
+        appendLog(errored.map(r => `  CHECK FAILED: ${r.image}: ${r.error}`));
+      }
       appendLog([`Scan complete: ${results.length} images checked, ${updates.length} updates available`]);
       if (updates.length) {
         appendLog(updates.map(r => `  UPDATE AVAILABLE: ${r.image}`));
@@ -390,7 +455,7 @@ function scheduleImageUpdateCheck() {
               for (const ctrName of (r.containers || [])) {
                 if (!ctrName) continue;
                 try {
-                  await runDocker(`restart ${ctrName}`);
+                  await runDockerStrict(`restart ${ctrName}`);
                   appendLog([`Auto-restarted: ${ctrName}`]);
                 } catch (e) {
                   appendLog([`Restart failed ${ctrName}: ${e.message}`]);

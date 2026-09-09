@@ -331,6 +331,7 @@ async function handleSettingsPost(req, res, reqUser, saveSettingsFile, prune) {
       _logInfo('Auto-prune interval changed', { previousHours: previous.pruneIntervalHours, currentHours: updated.pruneIntervalHours });
     }
     if (previous.imageUpdateIntervalHours !== updated.imageUpdateIntervalHours ||
+        previous.imageUpdateAtHour        !== updated.imageUpdateAtHour ||
         previous.imageUpdateAutoApply     !== updated.imageUpdateAutoApply ||
         previous.imageUpdateAutoRestart   !== updated.imageUpdateAutoRestart) {
       if (_imageUpdates) _imageUpdates.scheduleImageUpdateCheck();

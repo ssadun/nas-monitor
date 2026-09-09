@@ -372,11 +372,6 @@ function renderContainers() {
     const isExpanded = expandedContainers.has(c.id);
     const stateClass = getContainerStateClass(c);
     const rowClick = ` onclick="openCDetailModal('${c.id}','${esc(c.name)}','${stateClass}')"`;
-    const isComposeParent = !c.dependsOnDepth && c.composeManaged && c.composeProject && c.composeService;
-    const startAction = isComposeParent
-      ? `openActionModal('composeUp','${esc(c.composeProject)}/${esc(c.composeService)}','${esc(c.name)}',{project:'${esc(c.composeProject)}',service:'${esc(c.composeService)}',parentStart:true})`
-      : `openActionModal('start','${c.id}','${esc(c.name)}')`;
-    const startTitle = isComposeParent ? 'Compose Up' : 'Start';
     const canArchiveFromList = stateClass === 'configured' && Boolean(c.composeProject);
 
     const depIndent = (c.dependsOnDepth || 0) * 20;
@@ -403,22 +398,6 @@ function renderContainers() {
       <td class="col-img-size muted">${esc(c.imageSize||'–')}</td>
       <td class="col-networks muted">${renderNetworks(c.networks)}</td>
       <td class="col-ports">${renderPorts(c.ports)}</td>
-      <td class="col-actions" onclick="event.stopPropagation()">
-        <div class="container-actions" style="display:flex;gap:4px;">
-          <button class="action-btn start" title="${startTitle}"
-            ${stateClass === 'running' || c.dependsOnDepth ? 'disabled' : ''}
-            onclick="${startAction}">${renderActionIcon(isComposeParent ? 'upload' : 'play')}</button>
-          <button class="action-btn restart" title="Restart"
-            ${stateClass !== 'running' || isComposeOnly(c) ? 'disabled' : ''}
-            onclick="openActionModal('restart','${c.id}','${esc(c.name)}')">${renderActionIcon('rotate-cw')}</button>
-          <button class="action-btn stop" title="Stop"
-            ${stateClass !== 'running' || isComposeOnly(c) ? 'disabled' : ''}
-            onclick="openActionModal('stop','${c.id}','${esc(c.name)}')">${renderActionIcon('square')}</button>
-          <button class="action-btn logs" title="Logs"
-            ${stateClass !== 'running' ? 'disabled' : ''}
-            onclick="openLogs('${c.id}','${esc(c.name)}')">${renderActionIcon('scroll-text')}</button>
-        </div>
-      </td>
       <td class="col-process" onclick="event.stopPropagation()">
         <button class="container-expand-btn ${isExpanded?'open':''}" ${isComposeOnly(c) ? 'disabled' : ''} onclick="toggleContainerRow('${c.id}', event)">
           ${isExpanded ? `▼ ${c.pids.length || c.processCount} ⚙ ` : `▶ ${c.pids.length || c.processCount} ⚙ `}
@@ -431,7 +410,7 @@ function renderContainers() {
 
     if (isExpanded) {
       html += `<tr class="expanded-row">
-        <td colspan="14" style="padding:0">
+        <td colspan="13" style="padding:0">
           <div class="sub-proc-wrap">
             ${renderSubProcTable(c.pids)}
           </div>
@@ -440,7 +419,7 @@ function renderContainers() {
     }
   }
 
-  if (!html) html = `<tr><td colspan="14"><div class="empty-state"><div class="emoji"><i data-lucide="box" style="width:40px;height:40px;stroke-width:1.5;"></i></div>No containers found</div></td></tr>`;
+  if (!html) html = `<tr><td colspan="13"><div class="empty-state"><div class="emoji"><i data-lucide="box" style="width:40px;height:40px;stroke-width:1.5;"></i></div>No containers found</div></td></tr>`;
   tbody.innerHTML = html;
   lucide.createIcons({ nodes: [tbody] });
   initTableResize();
@@ -1130,9 +1109,27 @@ async function executeAction() {
       logBox.textContent = '';
       el('action-progress').appendChild(logBox);
 
+      const logLines = [];
+      const logLayerIndex = new Map();
       const appendLog = (line, type = 'stdout') => {
         const prefix = type === 'stderr' ? '[err] ' : type === 'status' ? '[info] ' : '';
-        logBox.textContent += `${prefix}${line}\n`;
+        const entry = `${prefix}${line}`;
+        // Docker emits one line per progress tick (Extracting/Downloading/...) for the
+        // same layer id — collapse those into a single line that updates in place,
+        // like a real terminal does with carriage returns.
+        const layerMatch = line.match(/^([0-9a-f]{12})\s+(?:Pulling fs layer|Waiting|Downloading|Verifying Checksum|Extracting|Pull complete|Download complete|Already exists)\b/);
+        if (layerMatch) {
+          const key = layerMatch[1];
+          if (logLayerIndex.has(key)) {
+            logLines[logLayerIndex.get(key)] = entry;
+          } else {
+            logLayerIndex.set(key, logLines.length);
+            logLines.push(entry);
+          }
+        } else {
+          logLines.push(entry);
+        }
+        logBox.textContent = logLines.join('\n') + '\n';
         logBox.scrollTop = logBox.scrollHeight;
       };
 

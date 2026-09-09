@@ -22,6 +22,7 @@ const LOG_LEVELS = { DEBUG: 10, INFO: 20, WARN: 30, ERROR: 40 };
  * @property {string[]} dataFolders
  * @property {number} refreshIntervalSeconds
  * @property {number} imageUpdateIntervalHours
+ * @property {number|null} imageUpdateAtHour
  * @property {boolean} imageUpdateAutoApply
  * @property {boolean} imageUpdateAutoRestart
  */
@@ -38,6 +39,7 @@ const DEFAULT_SETTINGS = {
   dataFolders: [],
   refreshIntervalSeconds: 3,
   imageUpdateIntervalHours: 24,
+  imageUpdateAtHour: null,
   imageUpdateAutoApply: false,
   imageUpdateAutoRestart: false,
 };
@@ -71,6 +73,11 @@ function normalizeSettings(raw = {}) {
   const refreshIntervalNum = Number(refreshIntervalRaw);
   const imgUpdateHoursRaw = raw.imageUpdateIntervalHours ?? DEFAULT_SETTINGS.imageUpdateIntervalHours;
   const imgUpdateHoursNum = Number(imgUpdateHoursRaw);
+  const imgUpdateAtHourRaw = raw.imageUpdateAtHour;
+  const imgUpdateAtHourNum = Number(imgUpdateAtHourRaw);
+  const imgUpdateAtHour = imgUpdateAtHourRaw === null || imgUpdateAtHourRaw === undefined || imgUpdateAtHourRaw === ''
+    ? null
+    : (Number.isInteger(imgUpdateAtHourNum) && imgUpdateAtHourNum >= 0 && imgUpdateAtHourNum <= 23 ? imgUpdateAtHourNum : DEFAULT_SETTINGS.imageUpdateAtHour);
   /** @type {AppSettings} */
   const normalized = {
     logLevel: safeLevel,
@@ -87,6 +94,7 @@ function normalizeSettings(raw = {}) {
       ? refreshIntervalNum
       : DEFAULT_SETTINGS.refreshIntervalSeconds,
     imageUpdateIntervalHours: Number.isFinite(imgUpdateHoursNum) && imgUpdateHoursNum >= 0 ? imgUpdateHoursNum : DEFAULT_SETTINGS.imageUpdateIntervalHours,
+    imageUpdateAtHour: imgUpdateAtHour,
     imageUpdateAutoApply:   typeof raw.imageUpdateAutoApply   === 'boolean' ? raw.imageUpdateAutoApply   : DEFAULT_SETTINGS.imageUpdateAutoApply,
     imageUpdateAutoRestart: typeof raw.imageUpdateAutoRestart === 'boolean' ? raw.imageUpdateAutoRestart : DEFAULT_SETTINGS.imageUpdateAutoRestart,
   };

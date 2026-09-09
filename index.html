@@ -280,6 +280,20 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
+<!-- DISK SCAN PROGRESS TERMINAL -->
+<div class="console-backdrop" id="disk-scan-progress-modal">
+  <div class="console-modal">
+    <div class="console-header">
+      <i data-lucide="hard-drive" style="width:16px;height:16px;color:var(--yellow);flex-shrink:0;stroke-width:2;"></i>
+      <span id="disk-scan-progress-title" style="font-family:var(--mono);font-size:13px;font-weight:600;flex:1;color:var(--white);margin-left:8px;">Scanning…</span>
+      <button id="disk-scan-progress-close-btn" class="action-modal-btn cancel" style="padding:4px 12px;font-size:12px;" onclick="closeDiskScanTerminalModal()" disabled>
+        <i data-lucide="x" style="width:12px;height:12px;vertical-align:middle;margin-right:4px;stroke-width:2.5;"></i>Close
+      </button>
+    </div>
+    <div id="disk-scan-progress-terminal"></div>
+  </div>
+</div>
+
 <!-- ARCHIVE BROWSER MODAL -->
 <div class="archivebrowser-backdrop" id="archivebrowser-modal">
   <div class="archivebrowser-modal">
@@ -599,8 +613,7 @@ if ('serviceWorker' in navigator) {
             <th class="col-img-size" style="width:90px" onclick="event.target.closest('.col-resizer') || sortTable('containers','imageSize')">IMG SIZE <span class="sort-arrow">↕</span><div class="col-resizer" data-col-index="7"></div></th>
             <th class="col-networks" style="width:220px">NETWORKS<div class="col-resizer" data-col-index="8"></div></th>
             <th class="col-ports" style="width:130px">PORTS<div class="col-resizer" data-col-index="9"></div></th>
-            <th class="col-actions" style="width:50px">ACTIONS<div class="col-resizer" data-col-index="10"></div></th>
-            <th class="col-process" style="width:110px">PROCESS<div class="col-resizer" data-col-index="11"></div></th>
+            <th class="col-process" style="width:110px">PROCESS<div class="col-resizer" data-col-index="10"></div></th>
             <th class="col-category" style="width:110px" onclick="event.stopPropagation()">CATEGORY</th>
           </tr>
         </thead>
@@ -884,6 +897,10 @@ if ('serviceWorker' in navigator) {
       <div class="catedit-row">
         <div class="settings-label">Image Update Check (hours, 0=off)</div>
         <input class="filter-input" type="number" id="settings-imageUpdateIntervalHours" min="0" max="720" step="1" value="24" style="width:100px;"/>
+      </div>
+      <div class="catedit-row">
+        <div class="settings-label">Check At Hour (overrides interval)</div>
+        <select class="filter-input" id="settings-imageUpdateAtHour" style="width:100px;"></select>
       </div>
       <div class="catedit-row">
         <div class="settings-label">Auto-Pull Updates</div>

@@ -937,6 +937,7 @@
   }
   #console-terminal { flex: 1; padding: 4px; overflow: hidden; }
   #pull-progress-terminal { flex: 1; min-height: 0; padding: 10px 14px; overflow: hidden; }
+  #disk-scan-progress-terminal { flex: 1; min-height: 0; padding: 10px 14px; overflow: hidden; }
 
   /* ─── Container Action Modal ─────────────────────────────── */
   .action-modal-backdrop {

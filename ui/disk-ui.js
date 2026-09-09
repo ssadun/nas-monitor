@@ -20,6 +20,30 @@ function updateDiskDeleteButtonVisibility() {
   btn.style.display = hasSelection ? '' : 'none';
 }
 
+let _diskScanWs = null;
+let _diskScanTerm = null;
+let _diskScanFit = null;
+
+function applyDiskScanResult(path, data) {
+  diskCurrentData = data;
+  diskCollapsed.clear();
+  diskAllExpanded = false;
+  // Collapse all children by default — only root is visible
+  if (data.tree && data.tree.children) {
+    data.tree.children.forEach(child => collapseAllNodes(child));
+  }
+  el('disk-tree-root').textContent = path;
+  const expandBtn = el('disk-expand-all-btn');
+  if (expandBtn) { expandBtn.style.display = ''; expandBtn.querySelector('span').textContent = 'Expand All'; if (window.lucide) lucide.createIcons(); }
+  // Add to local history
+  diskHistory.unshift({ id: data.scannedAt || Date.now(), path, scannedAt: data.scannedAt, data });
+  if (diskHistory.length > 20) diskHistory.pop();
+  diskActiveHistoryIdx = 0;
+  renderDiskHistory();
+  renderDiskTree();
+  renderDiskFiles();
+}
+
 async function scanDisk() {
   if (diskScanning) return;
   diskScanning = true;
@@ -28,43 +52,101 @@ async function scanDisk() {
   const btn = el('disk-scan-btn');
   btn.querySelector('span').textContent = 'Scanning…';
   btn.disabled = true;
-  // el('disk-scan-info').textContent ='⟳ Scanning ' + path + '…';
-  el('disk-tree-wrap').innerHTML = `<div style="padding:30px;color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center">Scanning ${esc(path)}…<br><span style="font-size:11px;opacity:.6">This may take a moment for large volumes</span></div>`;
-  try {
-    const res = await fetch(`/api/disk?path=${encodeURIComponent(path)}&depth=${depth}`);
-    const data = await res.json();
-    if (data.error) {
-      // el('disk-scan-info').textContent ='⚠ ' + data.error;
-    } else {
-      diskCurrentData = data;
-      diskCollapsed.clear();
-      diskAllExpanded = false;
-      // Collapse all children by default — only root is visible
-      if (data.tree && data.tree.children) {
-        data.tree.children.forEach(child => collapseAllNodes(child));
-      }
-      const total = data.tree ? fmtBytes(data.tree.sizeBytes) : '–';
-      // el('disk-scan-info').textContent =`${esc(path)} – ${total} total`;
-      el('disk-tree-root').textContent = path;
-      const expandBtn = el('disk-expand-all-btn');
-      if (expandBtn) { expandBtn.style.display = ''; expandBtn.querySelector('span').textContent = 'Expand All'; if (window.lucide) lucide.createIcons(); }
-      // Add to local history
-      diskHistory.unshift({ id: data.scannedAt || Date.now(), path, scannedAt: data.scannedAt, data });
-      if (diskHistory.length > 20) diskHistory.pop();
-      diskActiveHistoryIdx = 0;
-      renderDiskHistory();
-      renderDiskTree();
-      renderDiskFiles();
-    }
-  } catch (e) {
-    // el('disk-scan-info').textContent ='⚠ ' + e.message;
-    el('disk-tree-wrap').innerHTML = `<div style="padding:30px;color:var(--red);font-family:var(--mono);font-size:12px">${esc(e.message)}</div>`;
-  } finally {
+
+  openDiskScanTerminalModal(path);
+
+  if (_diskScanWs) { try { _diskScanWs.close(); } catch {} _diskScanWs = null; }
+
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  _diskScanWs = new WebSocket(`${proto}//${location.host}/ws/disk-scan`);
+  _diskScanWs.binaryType = 'arraybuffer';
+
+  const finish = () => {
     diskScanning = false;
     btn.querySelector('span').textContent = 'Scan';
     btn.disabled = false;
+  };
+
+  _diskScanWs.onopen = () => {
+    _diskScanWs.send(JSON.stringify({ type: 'start', path, depth }));
+  };
+
+  _diskScanWs.onmessage = e => {
+    const raw = e.data instanceof ArrayBuffer ? new TextDecoder().decode(e.data) : e.data;
+    if (raw.startsWith('\x00JSON\x00')) {
+      try {
+        const data = JSON.parse(raw.slice(6));
+        if (!data.error) applyDiskScanResult(path, data);
+      } catch {}
+      return;
+    }
+    if (_diskScanTerm) _diskScanTerm.write(raw);
+  };
+
+  _diskScanWs.onerror = () => {
+    if (_diskScanTerm) _diskScanTerm.write('\r\n\x1b[31m[WebSocket error]\x1b[0m\r\n');
+  };
+
+  _diskScanWs.onclose = () => {
+    _diskScanWs = null;
+    el('disk-scan-progress-title').textContent = 'Scan Complete';
+    const closeBtn = el('disk-scan-progress-close-btn');
+    closeBtn.disabled = false;
+    if (window.lucide) lucide.createIcons({ nodes: [closeBtn] });
+    finish();
+  };
+}
+
+function openDiskScanTerminalModal(path) {
+  el('disk-scan-progress-modal').classList.add('open');
+  el('disk-scan-progress-title').textContent = `Scanning ${path}…`;
+  const closeBtn = el('disk-scan-progress-close-btn');
+  closeBtn.disabled = true;
+
+  if (_diskScanTerm) { _diskScanTerm.dispose(); _diskScanTerm = null; }
+  const termDiv = el('disk-scan-progress-terminal');
+  termDiv.innerHTML = '';
+
+  _diskScanTerm = new Terminal({
+    theme: {
+      background: '#0d1117', foreground: '#e2e8ff', cursor: '#4f8ef7',
+      black: '#0d1117', brightBlack: '#545b7a',
+      blue: '#4f8ef7',  brightBlue: '#8b5cf6',
+      cyan: '#06b6d4',  green: '#22c55e',
+      red:  '#ef4444',  yellow: '#eab308',
+      white: '#e2e8ff', magenta: '#ec4899',
+    },
+    fontFamily: "'JetBrains Mono', monospace",
+    fontSize: 13, lineHeight: 1.4,
+    cursorBlink: false, scrollback: 5000,
+    disableStdin: true,
+  });
+  _diskScanTerm.open(termDiv);
+
+  if (window.FitAddon) {
+    _diskScanFit = new FitAddon.FitAddon();
+    _diskScanTerm.loadAddon(_diskScanFit);
+    setTimeout(() => { try { _diskScanFit.fit(); } catch {} }, 50);
   }
 }
+
+function closeDiskScanTerminalModal() {
+  el('disk-scan-progress-modal').classList.remove('open');
+  if (_diskScanWs)   { try { _diskScanWs.close(); } catch {} _diskScanWs = null; }
+  if (_diskScanTerm) { _diskScanTerm.dispose(); _diskScanTerm = null; }
+}
+
+window.addEventListener('resize', () => {
+  if (_diskScanFit && el('disk-scan-progress-modal').classList.contains('open')) {
+    try { _diskScanFit.fit(); } catch {}
+  }
+});
+
+el('disk-scan-progress-modal').addEventListener('click', e => {
+  if (e.target === el('disk-scan-progress-modal') && !el('disk-scan-progress-close-btn').disabled) {
+    closeDiskScanTerminalModal();
+  }
+});
 
 async function loadHistoryScan(idx) {
   const entry = diskHistory[idx];

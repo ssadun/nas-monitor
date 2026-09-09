@@ -35,6 +35,21 @@ function setSettingsInputValue(id, value) {
   input.value = value == null ? '' : String(value);
 }
 
+function populateImageUpdateAtHourOptions() {
+  const select = getElement('settings-imageUpdateAtHour');
+  if (!select || select.options.length) return;
+  const off = document.createElement('option');
+  off.value = '';
+  off.textContent = 'Off (Use Interval)';
+  select.appendChild(off);
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement('option');
+    opt.value = String(h);
+    opt.textContent = String(h).padStart(2, '0') + ':00';
+    select.appendChild(opt);
+  }
+}
+
 // ─── Folder List Rendering ────────────────────────────────────────────────────
 function renderSettingsFolderList(listId, folders, updateCallback) {
   const container = getElement(listId);
@@ -80,6 +95,8 @@ async function loadSettingsForm() {
     setSettingsInputValue('settings-warnThresholdSeconds', settings.warnThresholdSeconds ?? 3);
     setSettingsInputValue('settings-pruneIntervalHours', settings.pruneIntervalHours ?? 24);
     setSettingsInputValue('settings-imageUpdateIntervalHours', settings.imageUpdateIntervalHours ?? 24);
+    populateImageUpdateAtHourOptions();
+    setSettingsInputValue('settings-imageUpdateAtHour', settings.imageUpdateAtHour ?? '');
     setSettingsInputValue('settings-imageUpdateAutoApply', String(Boolean(settings.imageUpdateAutoApply)));
     setSettingsInputValue('settings-imageUpdateAutoRestart', String(Boolean(settings.imageUpdateAutoRestart)));
     setSettingsInputValue('settings-composeInactivityTimeoutSeconds', settings.composeInactivityTimeoutSeconds ?? 120);
@@ -119,6 +136,10 @@ async function submitSettingsForm() {
     warnThresholdSeconds: parseNumberField('settings-warnThresholdSeconds', 3),
     pruneIntervalHours: parseNumberField('settings-pruneIntervalHours', 24),
     imageUpdateIntervalHours: parseNumberField('settings-imageUpdateIntervalHours', 24),
+    imageUpdateAtHour: (() => {
+      const raw = getElement('settings-imageUpdateAtHour')?.value ?? '';
+      return raw === '' ? null : Number(raw);
+    })(),
     imageUpdateAutoApply:   getElement('settings-imageUpdateAutoApply')?.value   === 'true',
     imageUpdateAutoRestart: getElement('settings-imageUpdateAutoRestart')?.value === 'true',
     composeInactivityTimeoutSeconds: parseNumberField('settings-composeInactivityTimeoutSeconds', 120),
@@ -146,6 +167,7 @@ async function submitSettingsForm() {
       setSettingsInputValue('settings-warnThresholdSeconds', data.settings.warnThresholdSeconds ?? 3);
       setSettingsInputValue('settings-pruneIntervalHours', data.settings.pruneIntervalHours ?? 24);
       setSettingsInputValue('settings-imageUpdateIntervalHours', data.settings.imageUpdateIntervalHours ?? 24);
+      setSettingsInputValue('settings-imageUpdateAtHour', data.settings.imageUpdateAtHour ?? '');
       setSettingsInputValue('settings-imageUpdateAutoApply', String(Boolean(data.settings.imageUpdateAutoApply)));
       setSettingsInputValue('settings-imageUpdateAutoRestart', String(Boolean(data.settings.imageUpdateAutoRestart)));
       setSettingsInputValue('settings-composeInactivityTimeoutSeconds', data.settings.composeInactivityTimeoutSeconds ?? 120);

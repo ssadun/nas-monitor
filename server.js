@@ -129,6 +129,7 @@ prune.setDependencies({
 });
 
 imageUpdates.setDependencies({
+  runDockerStrict: docker.runDockerStrict,
   logError,
   logInfo,
   runDocker: docker.runDocker,
@@ -490,6 +491,83 @@ server.on('upgrade', (req, socket, head) => {
   }
 
   const url = new URL(req.url, `http://localhost`);
+
+  // ─── Disk scan progress terminal ───────────────────────────────────────────
+  if (url.pathname === '/ws/disk-scan') {
+    wsHandshake(req, socket);
+    const send = (text) => {
+      try { wsSend(socket, String(text).replace(/\r\n/g, '\n').replace(/\n/g, '\r\n')); } catch {}
+    };
+    const sendResult = (obj) => {
+      try { wsSend(socket, '\x00JSON\x00' + JSON.stringify(obj)); } catch {}
+    };
+    let scanBuf = Buffer.alloc(0);
+    let scanning = false;
+
+    const runScan = async ({ path: scanPathIn, depth }) => {
+      if (scanning) return;
+      scanning = true;
+      const scanPath = String(scanPathIn || '/volume1');
+      const safe = scanPath.replace(/\.\./g, '').replace(/\/+/g, '/') || '/volume1';
+      const maxDepth = Math.min(parseInt(depth, 10) || 4, 8);
+      send(`\x1b[1;36mScanning ${safe} (depth ${maxDepth})…\x1b[0m\r\n\r\n`);
+
+      let lastSend = 0;
+      const onProgress = (p) => {
+        const now = Date.now();
+        if (now - lastSend < 150) return;
+        lastSend = now;
+        if (p.phase === 'index') {
+          send(`\r\x1b[K\x1b[33mIndexing largest files…\x1b[0m`);
+        } else if (p.phase === 'timeout') {
+          send(`\r\x1b[K\x1b[33m⚠ Unresponsive, skipping: ${p.path}\x1b[0m\r\n`);
+        } else {
+          send(`\r\x1b[K\x1b[90m${p.dirs} dirs · ${p.files} files · ${formatBytes(p.bytes)}\x1b[0m  \x1b[36m${p.path}\x1b[0m`);
+        }
+      };
+
+      try {
+        const data = await disk.collectUsage(safe, maxDepth, onProgress);
+        send(`\r\x1b[K\r\n`);
+        if (data.error) {
+          send(`\x1b[31m✗ ${data.error}\x1b[0m\r\n`);
+        } else {
+          diskScanHistory.unshift({ ...data, id: Date.now() });
+          if (diskScanHistory.length > disk.DISK_HISTORY_MAX) diskScanHistory.pop();
+          disk.saveHistory(diskScanHistory);
+          const total = data.tree ? data.tree.sizeBytes : 0;
+          send(`\x1b[1;32m✓ Scan complete — ${formatBytes(total)} total\x1b[0m\r\n`);
+          if (data.timedOutPaths && data.timedOutPaths.length) {
+            send(`\x1b[33m⚠ ${data.timedOutPaths.length} unresponsive path(s) skipped (mount not answering)\x1b[0m\r\n`);
+          }
+        }
+        sendResult(data);
+      } catch (e) {
+        send(`\r\n\x1b[31m✗ Fatal: ${e.message}\x1b[0m\r\n`);
+      } finally {
+        scanning = false;
+        try { socket.end(); } catch {}
+      }
+    };
+
+    socket.on('data', chunk => {
+      scanBuf = Buffer.concat([scanBuf, chunk]);
+      while (scanBuf.length > 0) {
+        const frame = wsRead(scanBuf);
+        if (!frame) break;
+        scanBuf = scanBuf.slice(frame.total);
+        if (frame.opcode === 8) { try { socket.end(); } catch {} break; }
+        if (frame.opcode === 1 || frame.opcode === 2) {
+          try {
+            const msg = JSON.parse(frame.data.toString());
+            if (msg.type === 'start') runScan(msg).catch(e => send(`\r\n\x1b[31m✗ Fatal: ${e.message}\x1b[0m\r\n`));
+          } catch {}
+        }
+      }
+    });
+    socket.on('error', () => {});
+    return;
+  }
 
   // ─── Pull progress terminal ───────────────────────────────────────────────
   if (url.pathname === '/ws/pull-progress') {
