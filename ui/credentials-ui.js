@@ -6,7 +6,7 @@ function openCredentialsModal() {
   });
   document.getElementById('creds-error').style.display   = 'none';
   document.getElementById('creds-success').style.display = 'none';
-  document.getElementById('creds-strength-fill').style.width = '0';
+  document.getElementById('creds-strength-fill').style.width = '0'; document.getElementById('creds-strength-bar').style.display = 'none';
   document.getElementById('creds-strength-label').textContent = '';
   document.getElementById('creds-backdrop').classList.add('open');
   lucide.createIcons({ nodes: [document.getElementById('creds-backdrop')] });
@@ -31,6 +31,8 @@ function closeSettingsModal() {
 function checkCredsStrength(pw) {
   const fill  = document.getElementById('creds-strength-fill');
   const label = document.getElementById('creds-strength-label');
+  const bar = document.getElementById('creds-strength-bar');
+  bar.style.display = pw ? '' : 'none';
   if (!pw) { fill.style.width = '0'; label.textContent = ''; return; }
   let score = 0;
   if (pw.length >= 8)  score++;
@@ -89,7 +91,7 @@ async function submitCredentials() {
       ['creds-current','creds-pass','creds-confirm'].forEach(id => {
         document.getElementById(id).value = '';
       });
-      document.getElementById('creds-strength-fill').style.width = '0';
+      document.getElementById('creds-strength-fill').style.width = '0'; document.getElementById('creds-strength-bar').style.display = 'none';
       document.getElementById('creds-strength-label').textContent = '';
     } else {
       showCredsError(data.error || 'Failed to update credentials.');
@@ -535,7 +537,7 @@ function renderCategories() {
           <tbody>
             ${list.map(c => {
               const stateClass = (c.state||'').toLowerCase();
-              const rowClick = ` onclick="openCDetailModal('${c.id}','${esc(c.name)}','${stateClass}')"`;
+              const rowClick = ` onclick="openCDetailModal('${c.id}','${esc(c.name)}','${stateClass}',this)"`;
               return `<tr${rowClick}>
                 <td class="col-dot"><span class="status-dot ${stateClass}"></span></td>
                 <td class="col-name" style="font-weight:600;color:var(--text);">${esc(c.name)}</td>

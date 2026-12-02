@@ -25,6 +25,23 @@ window.fetch = async function (...args) {
 function el(id) { return document.getElementById(id); }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+// Sets transform-origin on `modalEl` to the center of `triggerEl` so the modal's
+// open animation visually scales out from whatever was clicked, instead of always
+// fading in from its own center. Falls back to the default center origin when no
+// trigger is known (e.g. reopened via redirect/fallback rather than a click).
+function anchorModalToTrigger(modalEl, triggerEl) {
+  if (!modalEl) return;
+  if (!triggerEl || typeof triggerEl.getBoundingClientRect !== 'function') {
+    modalEl.style.transformOrigin = '';
+    return;
+  }
+  const tRect = triggerEl.getBoundingClientRect();
+  const mRect = modalEl.getBoundingClientRect();
+  const ox = (tRect.left + tRect.width / 2) - mRect.left;
+  const oy = (tRect.top + tRect.height / 2) - mRect.top;
+  modalEl.style.transformOrigin = `${ox}px ${oy}px`;
+}
+
 function hexToRgba(hex, alpha) {
   const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
   return `rgba(${r},${g},${b},${alpha})`;

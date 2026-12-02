@@ -139,7 +139,7 @@ function renderNetworkLeft() {
       </div>`;
 
     const W = 260, H = 44;
-    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:12px 14px;min-width:380px;flex:1;max-width:560px;">
+    return `<div style="background:rgba(28,32,48,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-radius:var(--radius2);padding:12px 14px;min-width:min(380px,100%);flex:1;max-width:560px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div style="display:flex;align-items:baseline;gap:8px;">
           <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text)">${esc(n.iface)}</span>

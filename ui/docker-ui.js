@@ -1,11 +1,14 @@
 // ─── Container Detail Modal ───────────────────────────────────────────────────
-async function openCDetailModal(id, name, stateClass) {
+async function openCDetailModal(id, name, stateClass, triggerEl) {
   const modal = el('cdetail-modal');
   const idText = String(el('cdetail-id')?.textContent || '').trim();
   const currentId = idText ? idText.split('  · ')[0].trim() : '';
   if (modal.classList.contains('open') && currentId !== id && !(await confirmDismissComposeChanges())) return;
   if (currentId !== id) resetComposeEditorState();
   modal.classList.add('open');
+  const inner = modal.querySelector('.cdetail-modal');
+  inner.style.transform = '';
+  anchorModalToTrigger(inner, triggerEl);
   el('cdetail-name').textContent = name;
   el('cdetail-id').textContent   = id;
   el('cdetail-status-dot').className = `status-dot ${stateClass}`;
@@ -360,3 +363,62 @@ async function triggerContainerImageUpdate(image, containerName, cid, name, stat
     lucide.createIcons({ nodes: [btn] });
   }
 }
+
+// ─── Container Detail Modal: drag-to-dismiss (mobile bottom sheet) ────────────
+// Only the drag handle bar is grabbable (it's the only thing with `touch-action:
+// none`), so this never fights with normal scrolling inside the modal body.
+function rubberband(overshoot, dimension = 400, constant = 0.55) {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
+}
+
+function initCDetailDragToDismiss() {
+  const handle = el('cdetail-drag-handle');
+  const modal = document.querySelector('#cdetail-modal .cdetail-modal');
+  if (!handle || !modal) return;
+
+  let drag = null;
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    handle.setPointerCapture(e.pointerId);
+    drag = { pointerId: e.pointerId, startY: e.clientY, lastY: e.clientY, lastT: performance.now(), velocity: 0, delta: 0 };
+    modal.classList.add('dragging');
+  });
+
+  handle.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const now = performance.now();
+    const dt = now - drag.lastT;
+    if (dt > 0) drag.velocity = (e.clientY - drag.lastY) / dt; // px/ms, +down
+    drag.lastY = e.clientY;
+    drag.lastT = now;
+    let delta = e.clientY - drag.startY;
+    if (delta < 0) delta = rubberband(delta); // resist dragging up past fully-open
+    drag.delta = delta;
+    modal.style.transform = `translateY(${delta}px)`;
+  });
+
+  const endDrag = async (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const { delta, velocity } = drag;
+    modal.classList.remove('dragging');
+    drag = null;
+
+    const shouldClose = delta > 120 || velocity > 0.6;
+    modal.style.transition = 'transform 200ms ease-out';
+    if (shouldClose) {
+      modal.style.transform = 'translateY(100%)';
+      const wrap = el('cdetail-modal');
+      await closeCDetailModal();
+      if (wrap.classList.contains('open')) modal.style.transform = ''; // user cancelled the close
+    } else {
+      modal.style.transform = '';
+    }
+    setTimeout(() => { modal.style.transition = ''; }, 220);
+  };
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+}
+
+window.addEventListener('DOMContentLoaded', initCDetailDragToDismiss);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
 <title>NAS Monitor</title>
 <link rel="icon" href="/favicon.ico"/>
 <link rel="manifest" href="/pwa/manifest.webmanifest?v=3"/>
@@ -367,6 +367,7 @@ if ('serviceWorker' in navigator) {
 <!-- CONTAINER DETAIL MODAL -->
 <div class="cdetail-backdrop" id="cdetail-modal">
   <div class="cdetail-modal">
+    <div class="cdetail-drag-handle" id="cdetail-drag-handle"></div>
     <div class="cdetail-header">
       <span id="cdetail-status-dot" class="status-dot" style="width:10px;height:10px;flex-shrink:0;"></span>
       <div style="flex:1;min-width:0;">
@@ -441,6 +442,7 @@ if ('serviceWorker' in navigator) {
 
 <!-- SIDEBAR -->
 <div class="sidebar" id="sidebar">
+  <div class="sidebar-resize-handle" id="sidebar-resize-handle" title="Drag to resize"></div>
   <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
     <span class="sidebar-toggle-icon"><i data-lucide="ship"></i></span>
     <span class="sidebar-toggle-text">
@@ -454,7 +456,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- Docker Management — expandable parent -->
       <div class="sidebar-parent" id="containers-parent">
-        <button class="sidebar-item" data-tab="containers" data-icon="box" data-idle-color="#6b7fa3" data-active-color="#4f8ef7" onclick="toggleContainersMenu()">
+        <button class="sidebar-item" data-tab="containers" data-icon="box" data-idle-color="#c3c9e6" data-active-color="#4f8ef7" onclick="toggleContainersMenu()">
           <span class="sidebar-item-text">Docker Management</span>
           <span class="sidebar-item-chevron"><i data-lucide="chevron-down"></i></span>
         </button>
@@ -486,15 +488,15 @@ if ('serviceWorker' in navigator) {
         </div>
       </div>
 
-      <button class="sidebar-item" data-tab="processes" data-icon="cpu"     data-idle-color="#6b7fa3" data-active-color="#22c55e" onclick="switchTabFromSidebar('processes')">
+      <button class="sidebar-item" data-tab="processes" data-icon="cpu"     data-idle-color="#c3c9e6" data-active-color="#22c55e" onclick="switchTabFromSidebar('processes')">
         <span class="sidebar-item-text">System Processes</span>
       </button>
-      <button class="sidebar-item" data-tab="disk" data-icon="server"    data-idle-color="#6b7fa3" data-active-color="#eab308" onclick="switchTabFromSidebar('disk')">
+      <button class="sidebar-item" data-tab="disk" data-icon="server"    data-idle-color="#c3c9e6" data-active-color="#eab308" onclick="switchTabFromSidebar('disk')">
         <span class="sidebar-item-text">Disk Usage</span>
       </button>
       <!-- Network Utilization — expandable parent -->
       <div class="sidebar-parent" id="network-parent">
-        <button class="sidebar-item" data-tab="network" data-icon="network" data-idle-color="#6b7fa3" data-active-color="#8b5cf6" onclick="toggleNetworkMenu()">
+        <button class="sidebar-item" data-tab="network" data-icon="network" data-idle-color="#c3c9e6" data-active-color="#8b5cf6" onclick="toggleNetworkMenu()">
           <span class="sidebar-item-text">Network Utilization</span>
           <span class="sidebar-item-chevron"><i data-lucide="chevron-down"></i></span>
         </button>
@@ -507,10 +509,10 @@ if ('serviceWorker' in navigator) {
       </div>
     </div>
     <div class="sidebar-section bottom">
-      <button class="sidebar-item" data-icon="settings"   data-idle-color="#6b7fa3" data-active-color="#f2ffff" onclick="openSettingsModal(); closeSidebar();">
+      <button class="sidebar-item" data-icon="settings"   data-idle-color="#c3c9e6" data-active-color="#f2ffff" onclick="openSettingsModal(); closeSidebar();">
         <span class="sidebar-item-text">Settings</span>
       </button>
-      <button class="sidebar-item" data-icon="key-round"  data-idle-color="#6b7fa3" data-active-color="#f2ffff" onclick="openCredentialsModal(); closeSidebar();">
+      <button class="sidebar-item" data-icon="key-round"  data-idle-color="#c3c9e6" data-active-color="#f2ffff" onclick="openCredentialsModal(); closeSidebar();">
         <span class="sidebar-item-text">Credentials</span>
       </button>
       <button class="sidebar-item" data-icon="log-out"    data-idle-color="#ef4444" data-active-color="#ef4444" onclick="logout()">
@@ -544,6 +546,18 @@ if ('serviceWorker' in navigator) {
   <button class="mobile-bottom-nav-btn" id="mobnav-processes" data-tab="processes" onclick="closeMobileNavPopups(); switchTab('processes')">
     <i data-lucide="cpu"></i><span>Processes</span>
   </button>
+  <!-- More — parent with popup submenu (Settings / Credentials / Logout) -->
+  <div class="mobile-nav-parent" id="mobnav-more-parent">
+    <button class="mobile-bottom-nav-btn" id="mobnav-more" onclick="openMobileNavPopup('more', event)">
+      <i data-lucide="menu"></i><span>More</span>
+    </button>
+    <div class="mobile-nav-popup" id="mobnav-more-popup">
+      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openSettingsModal()"><i data-lucide="settings"></i><span>Settings</span></button>
+      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openCredentialsModal()"><i data-lucide="key-round"></i><span>Credentials</span></button>
+      <button class="mobile-nav-subitem" style="--item-color:#ef4444" onclick="closeMobileNavPopups(); logout()"><i data-lucide="log-out"></i><span>Logout</span></button>
+    </div>
+  </div>
+
   <button class="mobile-bottom-nav-btn" id="mobnav-disk" data-tab="disk" onclick="closeMobileNavPopups(); switchTab('disk')">
     <i data-lucide="hard-drive"></i><span>Disk</span>
   </button>
@@ -558,17 +572,6 @@ if ('serviceWorker' in navigator) {
     </div>
   </div>
 
-  <!-- More — parent with popup submenu (Settings / Credentials / Logout) -->
-  <div class="mobile-nav-parent" id="mobnav-more-parent">
-    <button class="mobile-bottom-nav-btn" id="mobnav-more" onclick="openMobileNavPopup('more', event)">
-      <i data-lucide="menu"></i><span>More</span>
-    </button>
-    <div class="mobile-nav-popup" id="mobnav-more-popup">
-      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openSettingsModal()"><i data-lucide="settings"></i><span>Settings</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openCredentialsModal()"><i data-lucide="key-round"></i><span>Credentials</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#ef4444" onclick="closeMobileNavPopups(); logout()"><i data-lucide="log-out"></i><span>Logout</span></button>
-    </div>
-  </div>
 </nav>
 <!-- Invisible backdrop behind an open bottom-nav popup — tap to dismiss -->
 <div class="mobile-sub-backdrop" id="mobile-sub-backdrop" onclick="closeMobileNavPopups()"></div>
@@ -602,7 +605,7 @@ if ('serviceWorker' in navigator) {
       <table id="container-table">
         <thead>
           <tr>
-            <th class="col-select" style="width:30px" onclick="event.stopPropagation()"><input type="checkbox" id="container-select-all" onchange="toggleSelectAllContainers(this.checked)" title="Select All" style="width:14px;height:14px;cursor:pointer;accent-color:var(--accent);"></th>
+            <th class="col-select" style="width:30px" onclick="event.stopPropagation()"><input type="checkbox" id="container-select-all" onchange="toggleSelectAllContainers(this.checked)" title="Select All" style=""></th>
             <th class="col-status" style="width:30px"></th>
             <th class="col-name" style="width:200px" onclick="event.target.closest('.col-resizer') || sortTable('containers','name')">NAME <span class="sort-arrow">↕</span><div class="col-resizer" data-col-index="1"></div></th>
             <th class="col-cpu" style="width:110px" onclick="event.target.closest('.col-resizer') || sortTable('containers','cpuNum')">%CPU <span class="sort-arrow">↕</span><div class="col-resizer" data-col-index="2"></div></th>
@@ -689,7 +692,7 @@ if ('serviceWorker' in navigator) {
         style="width:200px" placeholder="/volume1"
         onkeydown="if(event.key==='Enter')scanDisk()"/>
       <span style="font-size:12px;color:var(--muted);font-family:var(--mono)">Depth:</span>
-      <select id="disk-depth" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-family:var(--mono);font-size:12px;outline:none;">
+      <select id="disk-depth" style="border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:5px 8px;font-family:var(--mono);font-size:12px;outline:none;">
         <option value="2">2</option>
         <option value="3">3</option>
         <option value="4" selected>4</option>
@@ -830,7 +833,7 @@ if ('serviceWorker' in navigator) {
           <input class="filter-input creds-input" type="password" id="creds-pass" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkCredsStrength(this.value)"/>
           <button type="button" class="password-toggle" onclick="togglePasswordVisibility('creds-pass')" title="Show/hide password">👁</button>
         </div>
-        <div id="creds-strength-bar" style="height:3px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden;">
+        <div id="creds-strength-bar" style="display:none;height:3px;border-radius:2px;background:var(--border);margin-top:6px;overflow:hidden;">
           <div id="creds-strength-fill" style="height:100%;width:0;border-radius:2px;transition:width .3s,background .3s;"></div>
         </div>
         <div id="creds-strength-label" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px;"></div>

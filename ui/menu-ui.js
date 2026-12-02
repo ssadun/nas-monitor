@@ -69,6 +69,11 @@ const SIDEBAR_TAB_NAMES = ['containers', 'processes', 'disk', 'network', 'catego
     if (sidebar) sidebar.classList.add('expanded');
   }
 
+  const savedWidth = parseInt(localStorage.getItem('sidebar-width'), 10);
+  if (savedWidth) {
+    document.documentElement.style.setProperty('--sidebar-width', savedWidth + 'px');
+  }
+
   updateSidebarToggleLabel();
   if (window.lucide) {
     lucide.createIcons({ nodes: [document.getElementById('sidebar')] });
@@ -198,6 +203,17 @@ function closeMobileNavPopups() {
   if (backdrop) backdrop.classList.remove('show');
 }
 
+// Center a bottom-nav popup on its tab, clamped so it never leaves the screen.
+function centerMobileNavPopup(parent) {
+  const popup = parent.querySelector('.mobile-nav-popup');
+  if (!popup) return;
+  const pr = parent.getBoundingClientRect();
+  const w = popup.offsetWidth;
+  const left = Math.max(8, Math.min(pr.left + pr.width / 2 - w / 2, window.innerWidth - 8 - w));
+  popup.style.left = (left - pr.left) + 'px';
+  popup.style.right = 'auto';
+}
+
 function openMobileNavPopup(which, evt, navTab) {
   if (evt) evt.stopPropagation();
   const parent = document.getElementById('mobnav-' + which + '-parent');
@@ -206,8 +222,57 @@ function openMobileNavPopup(which, evt, navTab) {
   closeMobileNavPopups();
   if (!wasOpen) {
     parent.classList.add('open');
+    centerMobileNavPopup(parent);
     const backdrop = document.getElementById('mobile-sub-backdrop');
     if (backdrop) backdrop.classList.add('show');
     if (navTab) switchTab(navTab);
   }
 }
+
+// ── Sidebar drag-to-resize ───────────────────────────────────────────────────
+// Desktop-only (hidden on mobile via CSS): drag the handle on the sidebar's
+// right edge to set --sidebar-width directly, 1:1 with the pointer. Width is
+// remembered across sessions in localStorage, separately from the collapsed/
+// expanded rail state (sessionStorage).
+const SIDEBAR_MIN_WIDTH = 180;
+const SIDEBAR_MAX_WIDTH = 360;
+
+function initSidebarResize() {
+  const handle = document.getElementById('sidebar-resize-handle');
+  const sidebar = document.getElementById('sidebar');
+  if (!handle || !sidebar) return;
+
+  let drag = null;
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!sidebar.classList.contains('expanded')) return;
+    handle.setPointerCapture(e.pointerId);
+    const startWidth = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width')) || sidebar.getBoundingClientRect().width;
+    drag = { pointerId: e.pointerId, startX: e.clientX, startWidth };
+    handle.classList.add('resizing');
+    sidebar.classList.add('resizing');
+    document.body.classList.add('sidebar-resizing');
+  });
+
+  handle.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const width = Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, drag.startWidth + (e.clientX - drag.startX)));
+    document.documentElement.style.setProperty('--sidebar-width', width + 'px');
+  });
+
+  const endDrag = (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    drag = null;
+    handle.classList.remove('resizing');
+    sidebar.classList.remove('resizing');
+    document.body.classList.remove('sidebar-resizing');
+    const width = getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width').trim();
+    if (width) localStorage.setItem('sidebar-width', parseInt(width, 10));
+  };
+
+  handle.addEventListener('pointerup', endDrag);
+  handle.addEventListener('pointercancel', endDrag);
+}
+
+window.addEventListener('DOMContentLoaded', initSidebarResize);

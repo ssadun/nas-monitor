@@ -371,7 +371,7 @@ function renderContainers() {
     const rowId = 'cr-' + c.id;
     const isExpanded = expandedContainers.has(c.id);
     const stateClass = getContainerStateClass(c);
-    const rowClick = ` onclick="openCDetailModal('${c.id}','${esc(c.name)}','${stateClass}')"`;
+    const rowClick = ` onclick="openCDetailModal('${c.id}','${esc(c.name)}','${stateClass}',this)"`;
     const canArchiveFromList = stateClass === 'configured' && Boolean(c.composeProject);
 
     const depIndent = (c.dependsOnDepth || 0) * 20;
@@ -379,7 +379,7 @@ function renderContainers() {
     html += `<tr id="${rowId}"${rowClick} ${c.dependsOnDepth ? 'class="depends-on-row"' : ''}>
       <td class="col-select" style="width:30px" onclick="event.stopPropagation()">
         <input type="checkbox" ${bulkSelectable ? '' : 'disabled'} ${selectedContainers.has(c.id) ? 'checked' : ''}
-          onchange="toggleContainerSelect('${c.id}', this.checked)" style="width:14px;height:14px;cursor:pointer;accent-color:var(--accent);">
+          onchange="toggleContainerSelect('${c.id}', this.checked)" style="">
       </td>
       <td class="col-status" style="width:30px">
         <span class="status-dot ${stateClass}"></span>

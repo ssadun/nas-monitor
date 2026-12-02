@@ -19,7 +19,15 @@ node --test test/docker.test.js
 node --test --test-name-pattern="path safety"
 ```
 
-No build step required. No linter configured. The app has no runtime npm dependencies.
+No build step required. No linter configured. The app has no runtime npm dependencies (`package.json` has only the `test` script).
+
+On the NAS the server is managed by `service.sh` (must run as root; tracks `nas-monitor.pid`, logs to `logs/nas-monitor.log`):
+
+```bash
+bash service.sh {start|stop|status|restart}
+```
+
+Frontend changes need no restart (HTML/JS/CSS are read from disk per request); changes under `modules/` or `server.js` do.
 
 ## Architecture
 
@@ -27,7 +35,12 @@ A Node.js HTTP server that monitors a NAS/Docker host via `/proc` and the Docker
 
 ### Server-side modules (`modules/`)
 
-**server.js** is the entry point: sets up the HTTP server, the 3-second (configurable) cache refresh loop, WebSocket console, and routes requests to the appropriate handler. It is thin — most logic lives in modules.
+**server.js** is the entry point: sets up the HTTP server, the 3-second (configurable) cache refresh loop, a hand-rolled WebSocket console (docker exec PTY, no `ws` dependency), and routes requests to the appropriate handler. Most logic lives in modules (`docker.js` alone is ~2500 lines).
+
+**Request pipeline order in server.js matters** — a new route must go in the right tier:
+1. Public (no session): `/login`, static assets (`/vendor`, `/pwa`, service worker), and `/api/homepage/widget` + `/api/homepage/containers` (gethomepage integration; Bearer-protected only if `HOMEPAGE_API_KEY` is set, CORS `*`).
+2. Auth gate: `auth.isAuthenticated(req)` — unauthenticated `/api/*` gets JSON 401, pages get a 302 to `/login` (`?expired=1` if a stale cookie existed).
+3. Authenticated: `docker.handleApi` → `/preview` pages → `/` (index.html) → `categories.registerRoutes` → `api.handleApi`, then 404. Each `handleApi` returns truthy when it handled the request.
 
 **modules/config.js** centralizes all configuration: `PORT`, file paths, `LOG_LEVELS`, settings schema/defaults (`logLevel`, `refreshIntervalSeconds`, `warnThresholdSeconds`), and `loadSettings()`/`saveSettingsFile()`. All other modules import from here.
 
@@ -51,9 +64,9 @@ All modules receive their dependencies via `setDependencies(deps)` rather than d
 
 ### Frontend (`ui/`, `index.html`, `styles.css`)
 
-**index.html** is the HTML shell (~934 lines). It loads CDN dependencies (xterm.js, Prism, lucide), then loads all `/ui/*.js` modules, then `/styles.css`. It is read from disk on every request — no restart needed for frontend changes, just refresh.
+**index.html** is the HTML shell. xterm.js is served locally from `vendor/`; Prism and lucide (`unpkg ... lucide@latest`) come from CDNs. It then loads all `/ui/*.js` as plain classic scripts (no bundler/modules — they share globals, so **script order in index.html matters**; `utils.js` first). `pwa/` holds the manifest, service worker and icons. It is read from disk on every request — no restart needed for frontend changes, just refresh.
 
-**styles.css** contains all CSS (~2400 lines). Edit this for styling.
+**styles.css** contains all CSS, including the mobile layer (additive `@media` blocks at the end; see `MOBILE.md`). Edit this for styling.
 
 **ui/*.js** contains all frontend JavaScript, split by concern:
 - `utils.js` — shared utilities (loaded first, no imports)
@@ -85,6 +98,9 @@ Logs in `logs/` (excluded from git): `nas-monitor.log`, `audit.log`, `image-upda
 | `COMPOSE_CONFIG_ROOT` | — | Root directory for compose project discovery |
 | `COMPOSE_BACKUP_ROOT` | — | Backup location for compose projects |
 | `COMPOSE_BOOT_LOG_SECONDS` | `20` | Boot log retention window |
+| `CONTAINER_DATA_ROOT` | — | Root for container data folder browsing (`docker.js`) |
+| `HOMEPAGE_API_KEY` | — | If set, required as Bearer token on `/api/homepage/*` |
+| `AUTH_USER` / `AUTH_PASS` | — | First-run credentials (aliases `NAS_MONITOR_USER` / `NAS_MONITOR_PASS`) |
 
 ## Testing
 
@@ -171,6 +187,12 @@ In DSM → Control Panel → Task Scheduler, create a triggered task (Boot-up), 
 ```bash
 nohup node /volume1/system/nas-monitor/server.js > /volume1/system/nas-monitor/logs/nas-monitor.log 2>&1 &
 ```
+
+## Stale / unrelated files
+
+- `Dockerfile`, `compose.yml`, `init-data.sh` are out of date (Dockerfile copies only `server.js`/`index.html` and non-existent `credentials.json`); the app is actually run with node directly (see above), not in Docker. Don't rely on them.
+- `DESIGN.md` describes the separate *Home Ledger* project and is gitignored; the nas-monitor design rules are in this file and `preview/*.html`.
+- `TODO.md`, `IMPROVEMENTS.md` (gitignored), `MOBILE.md`, `APPLE_DESIGN_PLAN.md` are planning notes, not specs.
 
 ## Troubleshooting
 
