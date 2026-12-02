@@ -1,6 +1,6 @@
 {
   "name": "nas-monitor",
-  "version": "1.30.0",
+  "version": "1.131.0",
   "description": "",
   "main": "server.js",
   "scripts": {

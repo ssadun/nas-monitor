@@ -4073,3 +4073,16 @@
   @media (max-width: 660px) {
     #tab-disk .toolbar #disk-scan-btn, #tab-disk .toolbar #disk-delete-btn { order: 4; }
   }
+
+  /* Phone: the background glow orbs keep the desktop's proportions (they were a fixed 375px, which washed the whole phone screen blue) */
+  @media (max-width: 660px) {
+    body::after {
+      background:
+        radial-gradient(circle 28vw at 11% 16%, rgba(79,142,247,.18), transparent),
+        radial-gradient(circle 22vw at 91% 85%, rgba(139,92,246,.18), transparent),
+        radial-gradient(circle 16.5vw at 70% 50%, rgba(79,142,247,.18), transparent);
+    }
+  }
+
+  /* Phone bottom bar: the Dashboard item uses the same red as the desktop sidebar */
+  #mobnav-overview { --item-color: #ef4444; }
