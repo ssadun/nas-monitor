@@ -549,25 +549,17 @@ function toggleContainerRow(id, evt) {
   renderContainers();
 }
 
-function toggleAllContainers() {
-  allContainersExpanded = !allContainersExpanded;
-  if (allContainersExpanded) {
-    allData.containers.forEach(c => expandedContainers.add(c.id));
-  } else {
-    expandedContainers.clear();
-  }
-  const btn = el('expand-all-btn');
-  if (btn) {
-    const iconExpand   = `<i data-lucide="arrow-up-down" style="width:14px;height:14px;stroke-width:2;"></i>`;
-    const iconCollapse = `<i data-lucide="fold-vertical" style="width:14px;height:14px;stroke-width:2;"></i>`;
-    btn.className = allContainersExpanded ? 'toolbar-btn expand' : 'toolbar-btn expand';
-    btn.innerHTML = allContainersExpanded
-      ? iconCollapse + '<span>Collapse All</span>'
-      : iconExpand   + '<span>Expand All</span>';
-    lucide.createIcons({ nodes: [btn] });
-  }
+// Expand All / Collapse All is a two-segment toggle (same look as Flat / Tree); the active segment is the current state.
+function setAllContainers(expand) {
+  allContainersExpanded = !!expand;
+  if (allContainersExpanded) allData.containers.forEach(c => expandedContainers.add(c.id));
+  else expandedContainers.clear();
+  const on = el('expand-all-btn'), off = el('collapse-all-btn');
+  if (on) on.classList.toggle('active', allContainersExpanded);
+  if (off) off.classList.toggle('active', !allContainersExpanded);
   renderContainers();
 }
+function toggleAllContainers() { setAllContainers(!allContainersExpanded); }
 
 function renderSubProcTable(pids) {
   if (!pids || !pids.length) return '<p style="padding:12px 16px;color:var(--muted);font-size:13px">No process info available.</p>';

@@ -61,6 +61,25 @@ function renderProcesses() {
   lucide.createIcons({ nodes: [tbody] });
 }
 
+// Phone: process cards are compact (name, PID, CPU, Mem, I/O, container) and open to all fields on tap.
+const procExpanded = new Set();
+(function procCardTap() {
+  const tbody = document.querySelector('#proc-table tbody');
+  if (!tbody) return;
+  tbody.addEventListener('click', (e) => {
+    if (!window.matchMedia('(max-width: 660px)').matches) return;
+    if (e.target.closest('.toggle-btn, button, a')) return;
+    const tr = e.target.closest('tr.proc-row');
+    if (!tr) return;
+    // On an open card the name still opens the detail dialog; on a closed one it expands the card.
+    if (e.target.closest('.proc-name-text') && tr.classList.contains('open')) return;
+    e.stopPropagation();
+    const pid = Number(tr.dataset.pid);
+    if (procExpanded.has(pid)) procExpanded.delete(pid); else procExpanded.add(pid);
+    tr.classList.toggle('open');
+  }, true);
+})();
+
 function procRow(p, depth, hasChildren, isCollapsed) {
   const indent = depth * 16;
   const cpuPct = Math.min(p.cpu, 100);
@@ -75,7 +94,7 @@ function procRow(p, depth, hasChildren, isCollapsed) {
 
   const pj = JSON.stringify(p).replace(/"/g,'&quot;');
 
-  return `<tr style="${p.isSelf ? 'border-left:2px solid var(--orange);background:rgba(249,115,22,.04);' : ''}">
+  return `<tr class="proc-row${procExpanded.has(p.pid) ? ' open' : ''}" data-pid="${p.pid}" style="${p.isSelf ? 'border-left:2px solid var(--orange);background:rgba(249,115,22,.04);' : ''}">
     <td style="width:24px">
       <span class="status-dot ${p.status}"></span>
     </td>

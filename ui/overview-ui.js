@@ -152,9 +152,9 @@ function ovTilesHtml() {
     : '<div class="ov-empty">No recent activity</div>';
   const tile = (icon, title, big, small, svg) => `<div class="ov-card ov-tile"><div class="ov-lbl"><i data-lucide="${icon}"></i>${title}</div>
       <div class="ov-big"><span>${big}</span><small>${small}</small></div>${svg}</div>`;
-  return tile('hard-drive', 'Disk · Last 14 Days', s.diskTotal ? Math.round(diskPct) + '%' : '–', change, trend)
-    + tile('cpu', 'CPU · Last 14 Days', cpuNow.length ? cpuPct.toFixed(1) + '%' : '–', avgPeak(cpuH), ovTrendSvg(cpuH && cpuH.points, cpuPct))
-    + tile('memory-stick', 'Memory · Last 14 Days', s.memTotal ? Math.round(memPct) + '%' : '–', avgPeak(memH), ovTrendSvg(memH && memH.points, memPct))
+  return tile('hard-drive', 'Disk · <span class="ov-long">Last </span>14 Days', s.diskTotal ? Math.round(diskPct) + '%' : '–', change, trend)
+    + tile('cpu', 'CPU · <span class="ov-long">Last </span>14 Days', cpuNow.length ? cpuPct.toFixed(1) + '%' : '–', avgPeak(cpuH), ovTrendSvg(cpuH && cpuH.points, cpuPct))
+    + tile('memory-stick', 'Memory · <span class="ov-long">Last </span>14 Days', s.memTotal ? Math.round(memPct) + '%' : '–', avgPeak(memH), ovTrendSvg(memH && memH.points, memPct))
     + `<div class="ov-card ov-tile"><div class="ov-lbl">Recent Activity</div><div class="ov-list">${list}</div></div>`;
 }
 

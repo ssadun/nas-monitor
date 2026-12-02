@@ -2834,7 +2834,7 @@
     #mobnav-processes  { --item-color: #22c55e; }
     #mobnav-disk       { --item-color: #eab308; }
     #mobnav-network    { --item-color: #8b5cf6; }
-    #mobnav-more       { --item-color: #c3c9e6; }
+    #mobnav-menu       { --item-color: #c3c9e6; }
     .mobile-bottom-nav-btn:active,
     .mobile-bottom-nav-btn.active,
     .mobile-nav-parent.open > .mobile-bottom-nav-btn {
@@ -3134,19 +3134,19 @@
   }
 
   /* ─── Form fields: frosted glass ─────────────────────────────────────────────
-     Applies to every text-like input, textarea and select. The compose/Dockerfile
-     editor textarea is excluded: it sits over a syntax-highlight layer and must stay
-     transparent. Inside dialogs the field's own blur has little to sample (the dialog is
+     Every text-like input, textarea and select uses the same recipe as the toolbars and cards. The
+     compose/Dockerfile editor textarea is excluded: it sits over a syntax-highlight layer and must stay
+     transparent. Inside dialogs and toolbars the field's own blur has little to sample (its parent is
      already a backdrop root), so there it reads mostly as the translucent tint. */
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=file]),
-  textarea:not(.compose-editor-textarea), select {
-    background: rgba(255,255,255,.05);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  textarea:not(.compose-editor-textarea), select, select.filter-input {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
   }
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=file]):focus,
-  textarea:not(.compose-editor-textarea):focus, select:focus {
-    background: rgba(255,255,255,.08);
+  textarea:not(.compose-editor-textarea):focus, select:focus, select.filter-input:focus {
+    background: rgba(40,46,68,.6);
   }
   /* Native dropdown lists ignore translucency on some platforms: keep them solid + legible */
   select option { background: var(--bg2); color: var(--text); }
@@ -3477,10 +3477,16 @@
   .ov-head > b { font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
   .ov-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .ov-live { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  /* Desktop: title, buttons, live on one row (live last). Narrow: title + live share the first row, buttons drop below */
+  .ov-head .ov-live { order: 3; margin-left: 0; }
+  .ov-head .ov-actions { order: 2; margin-left: auto; }
   .ov-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
   .ov-card {
-    background: rgba(28,32,48,.55); border-radius: 14px; padding: 16px 20px;
-    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    /* frosted glass, same recipe as the metric strip and the login card */
+    background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01)), rgba(28,32,48,.55);
+    border-radius: 14px; padding: 16px 20px;
+    backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: 0 6px 24px -8px rgba(0,0,0,.45);
   }
   .ov-lbl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
   .ov-lbl svg { width: 16px; height: 16px; stroke-width: 1.75; }
@@ -3545,13 +3551,33 @@
   }
   @media (max-width: 900px) {
     .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .ov-tiles { grid-template-columns: 1fr; }
+    .ov-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-head > b { order: 1; }
+    .ov-head .ov-live { order: 2; margin-left: auto; }
+    .ov-head .ov-actions { order: 3; flex: 1 1 100%; margin-left: 0; }
+    .ov-tiles > .ov-tile:last-child { grid-column: 1 / -1; } /* Recent Activity runs the full row */
   }
   @media (max-width: 560px) {
     .ov { padding: 12px 12px 90px; }
-    .ov-strip { grid-template-columns: 1fr; }
-    .ov-net { flex-direction: column; align-items: stretch; gap: 8px; }
-    .ov-actions .ov-live { margin-left: 0; }
+    .ov-big { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .ov-big span { font-size: 26px; }
+    /* Two cards per row: tighter card, smaller ring and numbers so nothing clips */
+    .ov-m { padding: 12px 12px; }
+    .ov-row { gap: 10px; }
+    .ov-row .usage-ring { width: 44px; height: 44px; }
+    .ov-row .usage-ring .ring-pct { font-size: 10px; }
+    .ov-m .ov-v { font-size: 20px; }
+    .ov-m .ov-of { font-size: 14px; }
+    .ov-m .ov-s { font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+    .ov-row > div:last-child { min-width: 0; }
+    /* Network takes one column like the other cards: in and out stacked */
+    .ov-m.wide { grid-column: auto; }
+    .ov-m.wide .ov-v { font-size: 18px; line-height: 1.25; }
+    .ov-m.wide .ov-v span { display: block; }
+    .ov-m.wide .ov-v .ov-of { display: none; }
+    .ov-m.wide .ov-spark { height: 28px; }
+    .ov-m.wide .ov-s { margin-top: 2px; }
+    .ov-net { flex-direction: column; align-items: stretch; gap: 4px; }
   }
 
   /* Collapsed rail: a red line under the Dashboard icon while something needs attention
@@ -3631,3 +3657,207 @@
 
   /* Dashboard taller than the window: it scrolls on its own */
   #tab-overview { overflow-y: auto; }
+
+  /* Phone: the Dashboard header keeps only the title and the live indicator (the tools are in the menu drawer) */
+  @media (max-width: 660px) {
+    .ov-head .ov-actions { display: none; }
+    /* Phone: no metric strip on any tab (Dashboard has the cards); keep the notch clearance the header gave */
+    header { display: none; }
+    main { padding-top: env(safe-area-inset-top, 0px); }
+  }
+
+  /* Phone: process cards use the same frosted glass as the Dashboard cards */
+  @media (max-width: 660px) {
+    #proc-table tr {
+      background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01)), rgba(28,32,48,.55);
+      border: none; border-radius: 14px;
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow: 0 6px 24px -8px rgba(0,0,0,.45);
+    }
+  }
+  @media (max-width: 660px) and (prefers-reduced-transparency: reduce) {
+    #proc-table tr { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Phone: compact process card (2–3 lines). Line 1: name + PID; line 2: CPU, Mem, I/O; line 3: container.
+     Tap opens the full stacked card (.open). */
+  @media (max-width: 660px) {
+    #proc-table tr.proc-row { cursor: pointer; }
+    #proc-table tr.proc-row:not(.open) {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 14px;
+    }
+    #proc-table tr.proc-row:not(.open) td { display: inline-flex; flex: 0 0 auto; align-items: baseline; justify-content: flex-start; gap: 5px; padding: 0; min-width: 0 !important; font-size: 12px; }
+    #proc-table tr.proc-row:not(.open) td:not([data-label]):not(.name-col) { display: none; }
+    #proc-table tr.proc-row:not(.open) td.name-col { order: 1; flex: 1 1 calc(100% - 90px); min-width: 0; margin: 0; padding: 0; border: none; }
+    #proc-table tr.proc-row:not(.open) td.name-col .proc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #proc-table tr.proc-row:not(.open) td.pid-col { order: 2; margin-left: auto; }
+    #proc-table tr.proc-row:not(.open) td.pid-col::before { content: 'PID'; }
+    #proc-table tr.proc-row:not(.open) td.cpu-col { order: 3; }
+    #proc-table tr.proc-row:not(.open) td.mem-col { order: 4; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Disk Read"] { order: 5; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Disk Write"] { order: 6; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Disk Read"]::before,
+    #proc-table tr.proc-row:not(.open) td[data-label="Disk Write"]::before { display: none; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Container"] { order: 7; flex-basis: 100%; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Container"]::before { display: none; }
+    #proc-table tr.proc-row:not(.open) td[data-label="Container"]:empty { display: none; }
+    #proc-table tr.proc-row:not(.open) .bar-track { display: none; }
+    #proc-table tr.proc-row:not(.open) td.cpu-col .cpu-bar,
+    #proc-table tr.proc-row:not(.open) td.mem-col .mem-bar { max-width: none; min-width: 0; width: auto; flex: none; display: inline-flex; gap: 0; }
+    /* Fields that only show when the card is open */
+    #proc-table tr.proc-row:not(.open) td.owner-col,
+    #proc-table tr.proc-row:not(.open) td.status-col,
+    #proc-table tr.proc-row:not(.open) td.start-col,
+    #proc-table tr.proc-row:not(.open) td.cmd-col { display: none; }
+  }
+
+  /* Phone edge panel: a slim handle on the left screen edge; swipe it right (or tap) for the rest of the menu */
+  #edge-handle, #edge-panel, #edge-backdrop { display: none; }
+  @media (max-width: 660px) {
+    #edge-handle {
+      display: block; position: fixed; left: 0; top: 42%; width: 28px; height: 96px; z-index: 80;
+      touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+    }
+    #edge-handle i {
+      position: absolute; left: 2px; top: 50%; width: 5px; height: 56px; margin-top: -28px; border-radius: 3px;
+      background: rgba(226,232,255,.28);
+    }
+    #edge-backdrop { display: block; position: fixed; inset: 0; z-index: 310; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    #edge-panel {
+      display: flex; flex-direction: column; gap: 2px; position: fixed; top: 0; left: 0; bottom: 0; z-index: 320;
+      width: min(280px, 80vw); padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; overscroll-behavior: contain;
+      background: linear-gradient(180deg, rgba(226,232,255,.035), rgba(226,232,255,.015)), rgba(28,32,48,.5);
+      backdrop-filter: blur(32px) saturate(190%); -webkit-backdrop-filter: blur(32px) saturate(190%);
+      box-shadow: 0 0 48px rgba(0,0,0,.5); border-radius: 0 20px 20px 0;
+      transform: translateX(-105%); transition: transform .25s cubic-bezier(.22,1,.36,1);
+    }
+    body.edge-open #edge-panel { transform: none; }
+    body.edge-open #edge-backdrop { opacity: 1; pointer-events: auto; }
+    body.edge-open #edge-handle { opacity: 0; pointer-events: none; }
+    .edge-title { margin: 14px 12px 6px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-family: var(--mono); }
+    .edge-title:first-child { margin-top: 4px; }
+    .edge-item {
+      display: flex; align-items: center; gap: 14px; padding: 12px; border: none; border-radius: 12px; background: none;
+      color: var(--text); font-family: var(--sans); font-size: 15px; text-align: left; cursor: pointer; touch-action: manipulation;
+    }
+    /* Icons follow the desktop sidebar tools: neutral until pressed, Log Out always red */
+    .edge-item svg { width: 20px; height: 20px; stroke-width: 1.75; color: #c3c9e6; flex-shrink: 0; }
+    .edge-item:active { background: color-mix(in srgb, var(--item-color, var(--accent)) 12%, transparent); }
+    .edge-item:active svg { color: var(--item-color, #c3c9e6); }
+    .edge-item.logout svg { color: var(--red); }
+  }
+  @media (max-width: 660px) and (prefers-reduced-transparency: reduce) {
+    #edge-panel { background: var(--bg2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Phone: strip cards and trend tiles share one two-column grid, so Network is followed by the Disk trend
+     instead of leaving a hole; cards in a row stretch to the same height. */
+  @media (max-width: 660px) {
+    .ov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+    .ov > .ov-head, .ov > #ov-attention { grid-column: 1 / -1; }
+    #ov-strip, #ov-tiles { display: contents; }
+    .ov-card { display: flex; flex-direction: column; padding: 12px; }
+    .ov-card > .ov-trend, .ov-card > .ov-empty { margin-top: auto; }
+    .ov-m.wide > .ov-net { flex: 1; justify-content: space-between; }
+    .ov-long { display: none; }
+    .ov-tile .ov-lbl { white-space: nowrap; }
+    .ov-trend { height: 44px; }
+  }
+
+  /* Network interface cards: summary row only shows on the phone */
+  .net-sum { display: none; }
+  @media (max-width: 660px) {
+    .net-card {
+      background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01)), rgba(28,32,48,.55) !important;
+      backdrop-filter: blur(28px) saturate(190%) !important; -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+      border-radius: 14px !important; box-shadow: 0 6px 24px -8px rgba(0,0,0,.45);
+      min-width: 0 !important; max-width: none !important; width: 100%; cursor: pointer; padding: 12px 14px !important;
+    }
+    #net-ifaces { padding: 12px !important; gap: 10px !important; flex-direction: column !important; flex-wrap: nowrap !important; align-content: stretch !important; }
+    .net-card { flex: none !important; }
+    .net-card:not(.open) .net-h { margin-bottom: 4px !important; }
+    .net-card:not(.open) .net-sum {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--mono); font-size: 14px; font-weight: 600;
+    }
+    .net-card:not(.open) .net-sum .muted { font-size: 11px; font-weight: 400; }
+    .net-card:not(.open) .net-main,
+    .net-card:not(.open) .net-legend,
+    .net-card:not(.open) .net-cont { display: none !important; } /* .net-main / .net-legend carry inline display:flex */
+    .net-card.open .net-main svg { max-width: 100%; height: auto; }
+  }
+  @media (max-width: 660px) and (prefers-reduced-transparency: reduce) {
+    .net-card { background: var(--bg3) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  }
+
+  /* Processes, Disk and Network toolbars: same glass recipe as the Containers toolbar */
+  #tab-processes .toolbar, #tab-disk .toolbar, #tab-network .toolbar {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #tab-processes .toolbar, #tab-disk .toolbar, #tab-network .toolbar { background: var(--bg2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Disk scan history panel (header + list): same glass recipe as the toolbars */
+  #disk-split > div:first-child {
+    background: rgba(28,32,48,.55) !important; /* the panel carries an inline --bg2 */
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #disk-split > div:first-child { background: var(--bg2) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* The toolbars' glass (backdrop-filter) makes each one its own stacking context; without a z-index the
+     table headers below paint over dropdowns that open from the toolbar (e.g. Filter By). */
+  .toolbar, .container-toolbar { position: relative; z-index: 30; }
+
+  /* Processes toolbar controls: Flat/Tree toggle and the Filter By menu get the same glass recipe */
+  .view-toggle {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  /* The menu floats over table text and sits inside the toolbar's own backdrop-filter (nested backdrops can't
+     blur what is behind the toolbar), so its glass is much denser than the toolbar's to keep the items legible */
+  .filter-by-menu {
+    background: rgba(28,32,48,.95);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .view-toggle, .filter-by-menu { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Containers: Expand All / Collapse All uses the Flat / Tree segmented look; icon-only on the phone */
+  #expand-toggle .view-btn { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 660px) {
+    #expand-toggle .view-btn span { display: none; }
+    #expand-toggle .view-btn { padding: 6px 10px; }
+  }
+
+  /* Disk panel header bars (Scan History / Directory Tree / Largest Files): glass like the toolbars */
+  .disk-bar {
+    background: rgba(28,32,48,.55) !important; /* Directory Tree and Largest Files carry an inline --bg2 */
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .disk-bar { background: var(--bg2) !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+  /* Scan History header already sits on the panel's glass: no second layer */
+  #disk-split > div:first-child .disk-bar { background: transparent !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+  @media (prefers-reduced-transparency: reduce) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=file]),
+    textarea:not(.compose-editor-textarea), select, select.filter-input { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Flat/Tree and Expand/Collapse toggles are exactly as tall as the Filter By button next to them (25px) */
+  .view-toggle { box-sizing: border-box; height: 25px; padding: 1px; align-items: stretch; }
+  .view-toggle .view-btn { padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+
+  /* Active segment of the toggles: the accent blue, about 15% darker */
+  .view-btn.active { background: #4379d2; }

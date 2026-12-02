@@ -236,3 +236,65 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('#sidebar, [class*="modal"], [class*="backdrop"]')) return;
   closeSidebar();
 });
+
+// ── Phone side panel: drag right from anywhere on the screen; letting go past 50 % of the panel opens it ──
+function openEdgePanel() { document.body.classList.add('edge-open'); }
+function closeEdgePanel() { document.body.classList.remove('edge-open'); }
+(function edgePanel() {
+  const phone = () => window.matchMedia('(max-width: 660px)').matches;
+  const handle = document.getElementById('edge-handle'), panel = document.getElementById('edge-panel'), backdrop = document.getElementById('edge-backdrop');
+  if (!handle || !panel) return;
+  handle.addEventListener('click', () => { if (phone()) openEdgePanel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEdgePanel(); });
+
+  // Swipes that belong to something else are left alone: inputs, the terminal, and a table that is scrolled
+  // sideways (a right swipe there scrolls it back). A table resting at its left edge can't scroll right, so it
+  // hands the swipe to the panel.
+  const ownsSwipe = (t) => {
+    if (t.closest('input, textarea, select, .xterm, #console-modal')) return true;
+    for (let n = t; n && n !== document.body; n = n.parentElement) {
+      const ox = getComputedStyle(n).overflowX;
+      if ((ox === 'auto' || ox === 'scroll') && n.scrollLeft > 0) return true;
+    }
+    return false;
+  };
+
+  let st = null; // { x, y, mode: 'open'|'close', drag: bool, w }
+  document.addEventListener('touchstart', (e) => {
+    st = null;
+    if (!phone() || e.touches.length !== 1) return;
+    const open = document.body.classList.contains('edge-open');
+    if (!open && ownsSwipe(e.target)) return;
+    st = { x: e.touches[0].clientX, y: e.touches[0].clientY, mode: open ? 'close' : 'open', drag: false, w: panel.offsetWidth };
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!st) return;
+    const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+    if (!st.drag) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      const right = st.mode === 'open' ? dx > 0 : dx < 0;
+      if (!right || Math.abs(dx) < 1.5 * Math.abs(dy)) { st = null; return; } // vertical scroll or wrong direction
+      st.drag = true;
+      panel.style.transition = 'none'; if (backdrop) backdrop.style.transition = 'none';
+    }
+    const p = Math.min(1, Math.abs(dx) / st.w);                 // 0..1 of the panel width
+    const shown = st.mode === 'open' ? p : 1 - p;
+    panel.style.transform = `translateX(${(shown - 1) * 105}%)`;
+    if (backdrop) backdrop.style.opacity = shown;
+  }, { passive: true });
+
+  const finish = (e) => {
+    if (!st) return;
+    const s = st; st = null;
+    if (!s.drag) return;
+    const dx = (e.changedTouches[0] || {}).clientX - s.x;
+    const past = Math.abs(dx) >= s.w * 0.5;
+    panel.style.transition = ''; panel.style.transform = '';
+    if (backdrop) { backdrop.style.transition = ''; backdrop.style.opacity = ''; }
+    if (s.mode === 'open' && past) openEdgePanel();
+    if (s.mode === 'close' && past) closeEdgePanel();
+  };
+  document.addEventListener('touchend', finish, { passive: true });
+  document.addEventListener('touchcancel', finish, { passive: true });
+})();

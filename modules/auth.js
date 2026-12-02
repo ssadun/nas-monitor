@@ -261,13 +261,14 @@ function sendLoginPage(res, message = '') {
   /* ── card ── */
   .card {
     width: 100%; max-width: 400px;
-    background: rgba(28,32,48,.55);
+    /* same frosted glass as the metric strip: dark glass base, faint milky gradient, stronger blur */
+    background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01)), rgba(28,32,48,.55);
     border: none;
     border-radius: 20px;
     padding: 40px 36px;
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 32px 80px rgba(0,0,0,.45);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: 0 0 64px 8px rgba(0,0,0,.5);
     animation: rise .4s cubic-bezier(.22,1,.36,1) both;
   }
   @keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }

@@ -300,7 +300,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/pwa/sw.js') {
-    if (header.sendFile(res, SERVICE_WORKER_FILE, 'application/javascript; charset=utf-8')) return;
+    // The worker lives in /pwa/ but must control the whole app ('/'): without this header the browser
+    // refuses scope '/', the PWA is not installable as an app and opens with a browser top bar.
+    try {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' });
+      res.end(fs.readFileSync(SERVICE_WORKER_FILE, 'utf8'));
+      return;
+    } catch { /* fall through to 404 */ }
     header.sendNotFound(res, 'service worker not found');
     return;
   }

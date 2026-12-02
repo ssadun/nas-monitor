@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"/>
 <title>NAS Monitor</title>
 <link rel="icon" href="/favicon.ico"/>
-<link rel="manifest" href="/pwa/manifest.webmanifest?v=3"/>
+<link rel="manifest" href="/pwa/manifest.webmanifest?v=4"/>
 <meta name="theme-color" content="#0d0f14"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/vendor/xterm.min.css"/>
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/styles.css"/>
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/pwa/sw.js'));
+  window.addEventListener('load', () => navigator.serviceWorker.register('/pwa/sw.js', { scope: '/' }));
 }
 </script>
 </head>
@@ -504,54 +504,39 @@ if ('serviceWorker' in navigator) {
 <!-- Mobile bottom tab bar (only visible at mobile widths). Parent tabs (Docker,
      Network, More) reveal their sub-items as a floating popup above the bar. -->
 <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Primary navigation">
-  <button class="mobile-bottom-nav-btn" id="mobnav-overview" data-tab="overview" onclick="closeMobileNavPopups(); switchTab('overview')">
-    <i data-lucide="gauge"></i><span>Dashboard</span>
+  <button class="mobile-bottom-nav-btn" id="mobnav-containers" data-tab="containers" onclick="closeMobileNavPopups(); closeEdgePanel(); switchTab('containers')">
+    <i data-lucide="box"></i><span>Docker</span>
   </button>
-  <!-- Docker — parent with popup submenu -->
-  <div class="mobile-nav-parent" id="mobnav-docker-parent">
-    <button class="mobile-bottom-nav-btn" id="mobnav-containers" data-tab="containers" onclick="openMobileNavPopup('docker', event, 'containers')">
-      <i data-lucide="box"></i><span>Docker</span>
-    </button>
-    <div class="mobile-nav-popup" id="mobnav-docker-popup">
-      <button class="mobile-nav-subitem" style="--item-color:#22c55e" onclick="closeMobileNavPopups(); openNewComposeModal()"><i data-lucide="file-plus"></i><span>New Compose</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#f97316" onclick="closeMobileNavPopups(); openArchiveBrowserModal()"><i data-lucide="archive"></i><span>Archive</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:var(--coral)" onclick="closeMobileNavPopups(); switchTabFromSidebar('categories')"><i data-lucide="folder-open"></i><span>Categories</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#eab308" onclick="closeMobileNavPopups(); openDockerVolumesModal()"><i data-lucide="hard-drive"></i><span>Volumes</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#8b5cf6" onclick="closeMobileNavPopups(); openImageUpdatesModal()"><i data-lucide="arrow-up-circle"></i><span>Image Updates</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#ef4444" onclick="closeMobileNavPopups(); openPruneModal()"><i data-lucide="archive-x"></i><span>Prune</span></button>
-    </div>
-  </div>
-
-  <button class="mobile-bottom-nav-btn" id="mobnav-processes" data-tab="processes" onclick="closeMobileNavPopups(); switchTab('processes')">
+  <button class="mobile-bottom-nav-btn" id="mobnav-processes" data-tab="processes" onclick="closeMobileNavPopups(); closeEdgePanel(); switchTab('processes')">
     <i data-lucide="cpu"></i><span>Processes</span>
   </button>
-  <!-- More — parent with popup submenu (Settings / Credentials / Logout) -->
-  <div class="mobile-nav-parent" id="mobnav-more-parent">
-    <button class="mobile-bottom-nav-btn" id="mobnav-more" onclick="openMobileNavPopup('more', event)">
-      <i data-lucide="menu"></i><span>More</span>
-    </button>
-    <div class="mobile-nav-popup" id="mobnav-more-popup">
-      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openSettingsModal()"><i data-lucide="settings"></i><span>Settings</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:var(--white)" onclick="closeMobileNavPopups(); openCredentialsModal()"><i data-lucide="key-round"></i><span>Credentials</span></button>
-      <button class="mobile-nav-subitem" style="--item-color:#ef4444" onclick="closeMobileNavPopups(); logout()"><i data-lucide="log-out"></i><span>Logout</span></button>
-    </div>
-  </div>
-
-  <button class="mobile-bottom-nav-btn" id="mobnav-disk" data-tab="disk" onclick="closeMobileNavPopups(); switchTab('disk')">
+  <button class="mobile-bottom-nav-btn" id="mobnav-overview" data-tab="overview" onclick="closeMobileNavPopups(); closeEdgePanel(); switchTab('overview')">
+    <i data-lucide="gauge"></i><span>Dashboard</span>
+  </button>
+  <button class="mobile-bottom-nav-btn" id="mobnav-disk" data-tab="disk" onclick="closeMobileNavPopups(); closeEdgePanel(); switchTab('disk')">
     <i data-lucide="hard-drive"></i><span>Disk</span>
   </button>
-
-  <!-- Network — parent with popup submenu -->
-  <div class="mobile-nav-parent" id="mobnav-network-parent">
-    <button class="mobile-bottom-nav-btn" id="mobnav-network" data-tab="network" onclick="openMobileNavPopup('network', event, 'network')">
-      <i data-lucide="network"></i><span>Network</span>
-    </button>
-    <div class="mobile-nav-popup" id="mobnav-network-popup">
-      <button class="mobile-nav-subitem" style="--item-color:var(--coral)" onclick="closeMobileNavPopups(); openNetworkMgr()"><i data-lucide="cable"></i><span>Manage Networks</span></button>
-    </div>
-  </div>
-
+  <button class="mobile-bottom-nav-btn" id="mobnav-network" data-tab="network" onclick="closeMobileNavPopups(); closeEdgePanel(); switchTab('network')">
+    <i data-lucide="network"></i><span>Network</span>
+  </button>
 </nav>
+<!-- Phone edge panel: thin handle on the left screen edge; swipe right (or tap) to open the rest of the menu -->
+<div id="edge-handle" aria-label="Open more menu" role="button"><i></i></div>
+<div id="edge-backdrop" onclick="closeEdgePanel()"></div>
+<aside id="edge-panel" aria-label="More menu">
+  <div class="edge-title">Docker</div>
+    <button class="edge-item" style="--item-color:#22c55e" onclick="closeEdgePanel(); openNewComposeModal()"><i data-lucide="file-plus"></i><span>New Compose</span></button>
+    <button class="edge-item" style="--item-color:#f97316" onclick="closeEdgePanel(); openArchiveBrowserModal()"><i data-lucide="archive"></i><span>Archive</span></button>
+    <button class="edge-item" style="--item-color:var(--coral)" onclick="closeEdgePanel(); switchTabFromSidebar('categories')"><i data-lucide="folder-open"></i><span>Categories</span></button>
+    <button class="edge-item" style="--item-color:#eab308" onclick="closeEdgePanel(); openDockerVolumesModal()"><i data-lucide="hard-drive"></i><span>Volumes</span></button>
+    <button class="edge-item" style="--item-color:#8b5cf6" onclick="closeEdgePanel(); openImageUpdatesModal()"><i data-lucide="arrow-up-circle"></i><span>Image Updates</span></button>
+    <button class="edge-item" style="--item-color:#ef4444" onclick="closeEdgePanel(); openPruneModal()"><i data-lucide="archive-x"></i><span>Prune</span></button>
+    <button class="edge-item" style="--item-color:var(--coral)" onclick="closeEdgePanel(); openNetworkMgr()"><i data-lucide="cable"></i><span>Networks</span></button>
+  <div class="edge-title">Account</div>
+    <button class="edge-item" style="--item-color:#c3c9e6" onclick="closeEdgePanel(); openSettingsModal()"><i data-lucide="settings"></i><span>Settings</span></button>
+    <button class="edge-item" style="--item-color:#c3c9e6" onclick="closeEdgePanel(); openCredentialsModal()"><i data-lucide="key-round"></i><span>Credentials</span></button>
+    <button class="edge-item logout" style="--item-color:#ef4444" onclick="closeEdgePanel(); logout()"><i data-lucide="log-out"></i><span>Log Out</span></button>
+</aside>
 <!-- Invisible backdrop behind an open bottom-nav popup — tap to dismiss -->
 <div class="mobile-sub-backdrop" id="mobile-sub-backdrop" onclick="closeMobileNavPopups()"></div>
 
@@ -561,11 +546,11 @@ if ('serviceWorker' in navigator) {
     <div class="ov">
       <div class="ov-head">
         <b>Dashboard</b>
+        <span class="ov-live"><span id="ov-updated">Live</span><i></i></span>
         <span class="ov-actions">
           <button class="action-modal-btn lavender" style="padding:5px 12px;font-size:12px;" onclick="openImageUpdatesModal()"><i data-lucide="refresh-cw" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>Check Updates</button>
           <button class="action-modal-btn cancel" style="padding:5px 12px;font-size:12px;" onclick="openPruneModal()"><i data-lucide="archive-x" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>Prune</button>
           <button class="action-modal-btn ok" style="padding:5px 12px;font-size:12px;" onclick="openNewComposeModal()"><i data-lucide="file-plus" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>New Compose</button>
-          <span class="ov-live"><i></i><span id="ov-updated">Live</span></span>
         </span>
       </div>
       <div class="ov-strip" id="ov-strip"></div>
@@ -576,7 +561,10 @@ if ('serviceWorker' in navigator) {
 
   <div class="tab-panel" id="tab-containers">
     <div class="container-toolbar">
-      <button class="toolbar-btn expand" id="expand-all-btn" onclick="toggleAllContainers()"><i data-lucide="arrow-up-down" style="width:14px;height:14px;stroke-width:2;"></i><span>Expand All</span></button>
+      <div class="view-toggle" id="expand-toggle">
+        <button class="view-btn" id="expand-all-btn" title="Expand All" onclick="setAllContainers(true)"><i data-lucide="arrow-up-down" style="width:14px;height:14px;stroke-width:2;"></i><span>Expand All</span></button>
+        <button class="view-btn active" id="collapse-all-btn" title="Collapse All" onclick="setAllContainers(false)"><i data-lucide="fold-vertical" style="width:14px;height:14px;stroke-width:2;"></i><span>Collapse All</span></button>
+      </div>
       <div class="container-bulk-bar" id="container-bulk-bar" style="display:none;">
         <span class="toolbar-label" id="container-bulk-count">0 Selected</span>
         <button class="toolbar-btn start" onclick="bulkContainerAction('start')" title="Start Selected"><i data-lucide="play" style="width:14px;height:14px;stroke-width:2;"></i><span>Start</span></button>
@@ -710,7 +698,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- History sidebar -->
       <div style="width:220px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--bg2);">
-        <div style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;display:flex;align-items:center;flex-shrink:0;">
+        <div class="disk-bar" style="padding:8px 14px;border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;display:flex;align-items:center;flex-shrink:0;">
           <i data-lucide="history" style="width:12px;height:12px;margin-right:5px;flex-shrink:0;"></i>Scan History
         </div>
         <div id="disk-history-list" style="flex:1;overflow-y:auto;padding:4px 0;">
@@ -720,7 +708,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- Tree panel -->
       <div id="disk-tree-panel" style="flex:1.2;display:none;flex-direction:column;min-width:0;border-right:1px solid var(--border);">
-        <div style="padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;gap:8px;">
+        <div class="disk-bar" style="padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;gap:8px;">
           <i data-lucide="folder-tree" style="width:12px;height:12px;flex-shrink:0;"></i>Directory Tree
           <span id="disk-tree-root" style="color:var(--accent);font-size:11px"></span>
           <div style="flex:1;"></div>
@@ -733,7 +721,7 @@ if ('serviceWorker' in navigator) {
 
       <!-- Top files panel -->
       <div id="disk-files-panel" style="flex:1;display:none;flex-direction:column;min-width:0;">
-        <div style="padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;">
+        <div class="disk-bar" style="padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);height:36px;box-sizing:border-box;flex-shrink:0;display:flex;align-items:center;">
           <i data-lucide="file-bar-chart" style="width:12px;height:12px;margin-right:5px;flex-shrink:0;"></i>Largest Files <span id="disk-file-count" style="color:var(--accent);margin-left:4px;"></span>
         </div>
         <div class="table-wrap" style="flex:1;min-height:0;">

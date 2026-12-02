@@ -227,6 +227,7 @@ startStream();
         data: null, summary: true, totalBytes: h.totalBytes
       }));
       renderDiskHistory();
+      if (typeof loadLatestDiskScan === 'function') loadLatestDiskScan(); // when Disk is already the open tab
     }
   } catch {}
 })();

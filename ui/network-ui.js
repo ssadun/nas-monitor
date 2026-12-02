@@ -3,6 +3,20 @@
 // Ring-buffer history: iface → { rx: [], tx: [] }  (last 20 samples = ~60s)
 const NET_HISTORY_LEN = 20;
 const netHistory = {};          // { ifaceName: { rx: number[], tx: number[] } }
+// Phone: interface cards are compact (name, current in/out) and open to the sparkline, legend and containers on tap.
+const netCardOpen = new Set();
+(function netCardTap() {
+  const box = document.getElementById('net-ifaces');
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    if (!window.matchMedia('(max-width: 660px)').matches) return;
+    const card = e.target.closest('.net-card');
+    if (!card || e.target.closest('.net-cont')) return; // the containers header has its own toggle
+    const iface = card.dataset.iface;
+    if (netCardOpen.has(iface)) netCardOpen.delete(iface); else netCardOpen.add(iface);
+    card.classList.toggle('open');
+  });
+})();
 const expandedNetIfaces = new Set(); // ifaces with containers expanded (default: none = collapsed)
 let netSort = { key: 'iface', dir: 1 };
 
@@ -139,15 +153,16 @@ function renderNetworkLeft() {
       </div>`;
 
     const W = 260, H = 44;
-    return `<div style="background:rgba(28,32,48,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-radius:var(--radius2);padding:12px 14px;min-width:min(380px,100%);flex:1;max-width:560px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    return `<div class="net-card${netCardOpen.has(n.iface) ? ' open' : ''}" data-iface="${esc(n.iface)}" style="background:rgba(28,32,48,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-radius:var(--radius2);padding:12px 14px;min-width:min(380px,100%);flex:1;max-width:560px;">
+      <div class="net-h" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div style="display:flex;align-items:baseline;gap:8px;">
           <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text)">${esc(n.iface)}</span>
           ${n.dockerNetName ? `<span style="font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);color:var(--lavender);">${esc(n.dockerNetName)}</span>` : ''}
         </div>
         <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${fmtBytes(n.rxBytes)} rx · ${fmtBytes(n.txBytes)} tx</span>
       </div>
-      <div style="display:flex;gap:16px;align-items:flex-start;">
+      <div class="net-sum"><span class="green-text">↓ ${rxKBs}</span><span class="accent-text">↑ ${txKBs}</span><span class="muted">KB/s</span>${attachedRows.length ? `<span class="muted">· ${attachedRows.length} container${attachedRows.length > 1 ? 's' : ''}</span>` : ''}</div>
+      <div class="net-main" style="display:flex;gap:16px;align-items:flex-start;">
         <!-- Sparkline -->
         <svg width="${W}" height="${H}" style="flex-shrink:0;overflow:visible;">
           <line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
@@ -170,12 +185,12 @@ function renderNetworkLeft() {
         </div>
       </div>
       <!-- Legend -->
-      <div style="margin-top:6px;display:flex;gap:14px;">
+      <div class="net-legend" style="margin-top:6px;display:flex;gap:14px;">
         <span style="font-size:10px;color:var(--green);font-family:var(--mono);">── IN</span>
         <span style="font-size:10px;color:var(--lavender);font-family:var(--mono);">── OUT</span>
         <span style="font-size:10px;color:var(--muted);font-family:var(--mono);">60s window</span>
       </div>
-      ${containerSection}
+      <div class="net-cont">${containerSection}</div>
     </div>`;
   }).join('');
 }

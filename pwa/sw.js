@@ -1,6 +1,6 @@
-const CACHE_NAME = 'nas-monitor-pwa-v6';
+const CACHE_NAME = 'nas-monitor-pwa-v7';
 const STATIC_PATHS = [
-  '/pwa/manifest.webmanifest?v=3',
+  '/pwa/manifest.webmanifest?v=4',
   '/pwa/pwa-icon-192.png',
   '/pwa/pwa-icon-512.png',
   '/favicon.ico',

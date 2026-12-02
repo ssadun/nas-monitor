@@ -435,3 +435,17 @@ function renderDiskFiles() {
   }).join('');
 }
 
+// Disk tab opens on the most recent saved scan (nothing is shown until a scan is run or picked otherwise).
+// The full scan is only fetched when the tab is actually shown, history entries start as summaries.
+function loadLatestDiskScan() {
+  if (diskCurrentData || diskScanning || !diskHistory.length) return;
+  const panel = document.getElementById('tab-disk');
+  if (!panel || !panel.classList.contains('active')) return;
+  let idx = 0;
+  diskHistory.forEach((h, i) => { if ((h.scannedAt || 0) > (diskHistory[idx].scannedAt || 0)) idx = i; });
+  loadHistoryScan(idx);
+}
+(function watchDiskTab() {
+  const panel = document.getElementById('tab-disk');
+  if (panel) new MutationObserver(loadLatestDiskScan).observe(panel, { attributes: true, attributeFilter: ['class'] });
+})();
