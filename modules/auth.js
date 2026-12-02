@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const APP_VERSION = require('../package.json').version; // shown on the login card
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -288,6 +289,7 @@ function sendLoginPage(res, message = '') {
     font-size: 22px; font-weight: 700; letter-spacing: -.3px;
   }
   .logo-name span { color: var(--blue); }
+  .app-version { display: inline-block; margin-top: 6px; font-family: ui-monospace, monospace; font-size: 11px; opacity: .7; }
   .logo-sub {
     font-family: var(--mono); font-size: 11px;
     letter-spacing: 2px; text-transform: uppercase; color: var(--text3);
@@ -415,7 +417,7 @@ function sendLoginPage(res, message = '') {
         <button type="submit" class="submit-btn">Sign In →</button>
         ${message ? `<div class="error-box">⚠ ${message}</div>` : ''}
       </form>
-      <div class="card-footer">Secure access · Session protected</div>
+      <div class="card-footer">Secure access · Session protected<br><span class="app-version">v${APP_VERSION}</span></div>
     </div>
   </div>
 <script>lucide.createIcons();</script>

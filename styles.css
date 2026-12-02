@@ -3861,3 +3861,215 @@
 
   /* Active segment of the toggles: the accent blue, about 15% darker */
   .view-btn.active { background: #4379d2; }
+
+  /* Phone: containers as glass cards (same look as the process cards).
+     Line 1: checkbox, status dot, name, category. Line 2: CPU, Mem, usage, Net In/Out. Tap opens the detail modal. */
+  @media (max-width: 660px) {
+    #container-table thead { display: none; }
+    #container-table, #container-table tbody { display: block; width: auto; min-width: 0; }
+    #container-table tbody tr:not(.expanded-row) {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+      margin: 0 6px 6px; padding: 10px 14px; cursor: pointer;
+      background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01)), rgba(28,32,48,.55);
+      border: none; border-radius: 14px;
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      box-shadow: 0 6px 24px -8px rgba(0,0,0,.45);
+    }
+    :where(#container-table tbody tr:not(.expanded-row)) td {
+      display: none; width: auto !important; min-width: 0 !important; padding: 0; border: none; font-size: 12px;
+    }
+    #container-table td.col-select, #container-table td.col-status, #container-table td.col-name, #container-table td.col-category { display: flex; align-items: center; }
+    #container-table td.col-select { order: 1; }
+    #container-table td.col-status { order: 2; margin-left: -6px; }
+    #container-table td.col-name { order: 3; flex: 1 1 0; min-width: 40px !important; overflow: hidden; font-size: 14px; font-weight: 600; }
+    #container-table td.col-category { order: 4; margin-left: auto; }
+    #container-table tbody tr:not(.expanded-row)::after { content: ''; order: 4; flex: 0 0 100%; height: 0; } /* line break before the stats */
+    #container-table td.col-cpu, #container-table td.col-mem, #container-table td.col-mem-usage,
+    #container-table td.col-net-in, #container-table td.col-net-out { display: inline-flex; align-items: baseline; gap: 4px; }
+    #container-table td.col-cpu { order: 5; }
+    #container-table td.col-cpu::before { content: 'CPU'; }
+    #container-table td.col-mem { order: 6; }
+    #container-table td.col-mem::before { content: 'Mem'; }
+    #container-table td.col-mem-usage { order: 7; }
+    #container-table td.col-net-in { order: 8; }
+    #container-table td.col-net-in::before { content: '↓'; }
+    #container-table td.col-net-out { order: 9; }
+    #container-table td.col-net-out::before { content: '↑'; }
+    #container-table td.col-cpu::before, #container-table td.col-mem::before,
+    #container-table td.col-net-in::before, #container-table td.col-net-out::before { color: var(--muted); font-size: 10px; }
+    /* Sub-process list stays a full-width block under its card */
+    #container-table tr.expanded-row, #container-table tr.expanded-row td { display: block; }
+    #container-table tr.expanded-row { margin: -2px 6px 6px; }
+  }
+  @media (max-width: 660px) and (prefers-reduced-transparency: reduce) {
+    #container-table tbody tr:not(.expanded-row) { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Phone: a gap between the toolbar and the first container card */
+  @media (max-width: 660px) {
+    #container-table tbody { padding-top: 8px; }
+  }
+
+  /* Sort By menu for the container cards: phone only (desktop sorts by clicking column headers) */
+  .container-sort { display: none; }
+  @media (max-width: 660px) {
+    .container-sort { display: block; width: auto; flex: 0 0 auto; order: 3; padding: 5px 8px; } /* same row as the filter and LIVE badge */
+    .container-toolbar .live-badge { order: 4; }
+    #last-update-containers { display: none; } /* the LIVE badge already says it is current; frees the row for Sort By */
+    .container-toolbar .filter-box { flex: 1 1 90px; }
+  }
+
+  /* Phone: Processes toolbar — Flat/Tree + Filter By on row 1, Filter + Sort By + LIVE on row 2 */
+  @media (max-width: 660px) {
+    #tab-processes .toolbar { flex-wrap: wrap; }
+    #tab-processes .toolbar > .toolbar-spacer { display: none; }
+    #tab-processes .toolbar > .toolbar-right { display: contents; }
+    #tab-processes #last-update-processes, #tab-processes .toolbar-right > .toolbar-sep { display: none; }
+    #tab-processes #proc-count-info { order: 1; margin-left: auto; }
+    #tab-processes .filter-box { order: 2; flex: 1 1 90px; min-width: 0; }
+    #tab-processes .container-sort { order: 3; }
+    #tab-processes .live-badge { order: 4; }
+  }
+
+  /* Phone: no "N containers | N from compose" counts in the Containers toolbar */
+  @media (max-width: 660px) {
+    .container-toolbar .toolbar-right > .toolbar-info, .container-toolbar .toolbar-right > .toolbar-sep { display: none; }
+  }
+
+  /* Phone Containers toolbar: row 1 = Expand/Collapse + LIVE, row 2 = Filter + Sort By */
+  @media (max-width: 660px) {
+    .container-toolbar .live-badge { order: 1; margin-left: auto; }
+    .container-toolbar .filter-box { order: 2; flex: 1 1 55%; min-width: 55%; }
+    .container-toolbar .container-sort { order: 3; }
+  }
+
+  /* Phone: cells never paint their own background inside a card (depends-on rows had a blue tint per cell) */
+  @media (max-width: 660px) {
+    #container-table tbody tr:not(.expanded-row) td { background: transparent; }
+    #container-table tbody tr.depends-on-row { background-color: rgba(79,142,247,.06); }
+  }
+
+  /* Phone: Processes Filter By dropdown becomes a select with the same values (like Sort By) */
+  @media (max-width: 660px) {
+    #tab-processes .filter-by-wrap { display: none; }
+    #tab-processes #proc-filterby { order: 0; }
+  }
+
+  /* Phone process card: the container match sits at the right of line 2, directly under the PID */
+  @media (max-width: 660px) {
+    #proc-table tr.proc-row:not(.open) td[data-label="Container"] {
+      flex: 0 1 auto; flex-basis: auto; margin-left: auto; max-width: 45%; justify-content: flex-end;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+  }
+
+  /* Wider phones / narrow windows (480–660px): all Containers toolbar controls fit on one row */
+  @media (min-width: 480px) and (max-width: 660px) {
+    .container-toolbar { flex-wrap: nowrap; }
+    .container-toolbar .filter-box { order: 2; flex: 1 1 100px; min-width: 100px; }
+    .container-toolbar .container-sort { order: 3; }
+    .container-toolbar .live-badge { order: 4; margin-left: 0; }
+  }
+
+  /* ─── Toolbar controls share one height: toggle, Filter By, filter input, Sort By select, LIVE badge ─── */
+  :root { --ctl-h: 28px; }
+  @media (max-width: 660px) { :root { --ctl-h: 32px; } }
+  .toolbar .view-toggle, .container-toolbar .view-toggle,
+  .toolbar .filter-by-btn, .toolbar .filter-input, .container-toolbar .filter-input,
+  .container-sort, .toolbar .live-badge, .container-toolbar .live-badge, #disk-depth {
+    box-sizing: border-box; height: var(--ctl-h); min-height: 0;
+  }
+  .toolbar .filter-input, .container-toolbar .filter-input, .container-sort, #disk-depth { padding-top: 0; padding-bottom: 0; line-height: 1; }
+  .toolbar .live-badge, .container-toolbar .live-badge { display: inline-flex; align-items: center; padding-top: 0; padding-bottom: 0; }
+  .toolbar .filter-by-btn { align-items: center; padding-top: 0; padding-bottom: 0; }
+
+  /* ─── Phone: LIVE badge sits at the top-right of every page's toolbar (first row) ─── */
+  @media (max-width: 660px) {
+    .toolbar-right { display: contents; }
+    .toolbar { flex-wrap: wrap; }
+    .toolbar > .toolbar-spacer { display: none; }
+    .toolbar .live-badge, .container-toolbar .live-badge { order: 1; margin-left: auto; }
+    #tab-processes #proc-count-info, #tab-network #net-total-info, #tab-disk #last-update-disk, #tab-network #last-update-network { display: none; }
+    #tab-network .filter-box, #tab-disk .filter-box { order: 3; flex: 1 1 100px; min-width: 0; }
+    /* Disk: row 1 = path + LIVE, row 2 = depth, scan, filter */
+    #tab-disk .toolbar > span:first-child { display: none; }
+    #tab-disk .toolbar > *, #tab-disk .toolbar-right > * { order: 2; }
+    #tab-disk #disk-path-input { order: 0; flex: 1 1 0; width: auto !important; min-width: 0; }
+    #tab-disk .toolbar .live-badge { order: 1; }
+    #tab-disk .toolbar .filter-box { order: 3; }
+  }
+
+  @media (max-width: 660px) {
+    #tab-processes .toolbar .live-badge { order: 1; margin-left: auto; }
+    #tab-disk #disk-path-input { flex: 1 1 calc(100% - 120px); }
+  }
+
+  /* Phone process cards: no placeholder dash when there is no disk read/write rate */
+  @media (max-width: 660px) {
+    #proc-table td.io-none, #container-table td.io-none { display: none !important; }
+  }
+
+  /* Phone: a gap between the toolbar and the first process card (same as Containers) */
+  @media (max-width: 660px) {
+    #proc-table tbody { padding-top: 8px; }
+  }
+
+  /* Phone Processes toolbar: one row when everything fits (toggle, Filter By, filter, Sort By, LIVE);
+     otherwise LIVE is the first item to drop to the next row */
+  @media (max-width: 660px) {
+    #tab-processes .toolbar .live-badge { order: 5; margin-left: auto; }
+    #tab-processes .filter-box { order: 2; flex: 1 1 90px; min-width: 90px; }
+  }
+
+  /* Phone Processes toolbar: let the selects and search box shrink so LIVE fits on row 1 down to ~460px */
+  @media (max-width: 660px) {
+    #tab-processes .container-sort { flex: 0 1 112px; min-width: 84px; padding-left: 8px; padding-right: 4px; text-overflow: ellipsis; }
+    #tab-processes .filter-box { flex: 1 1 70px; min-width: 56px; }
+  }
+
+  /* Phone Processes toolbar order: toggle, Search, Filter, Sort By, LIVE (selects are a bit narrower so LIVE fits at ~496px) */
+  @media (max-width: 660px) {
+    #tab-processes .filter-box { order: 1; }
+    #tab-processes #proc-filterby { order: 2; }
+    #tab-processes #proc-sort { order: 3; }
+    #tab-processes .container-sort { flex: 0 1 98px; min-width: 84px; }
+  }
+
+  @media (max-width: 660px) {
+    #tab-processes .container-sort { font-size: 12px; flex: 0 1 100px; }
+  }
+
+  /* Containers toolbar: LIVE is always the right-most control */
+  @media (max-width: 660px) { #tab-containers .container-toolbar .live-badge { order: 1; margin-left: auto; } }
+  @media (min-width: 480px) and (max-width: 660px) { #tab-containers .container-toolbar .live-badge { order: 4; margin-left: auto; } }
+  /* Processes: both selects keep a fixed width so "Sort: CPU" is never truncated */
+  @media (max-width: 660px) { #tab-processes .container-sort { flex: 0 0 auto; width: 104px; } }
+
+  /* Phone network card: attached containers sit in the bottom-right corner of the collapsed card */
+  @media (max-width: 660px) {
+    .net-card:not(.open) .net-sum .net-tags { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 60%; overflow: hidden; font-weight: 400; font-size: 11px; }
+    .net-card:not(.open) .net-sum .net-tags .container-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  }
+
+  /* Network toolbar: LIVE is always the right-most control */
+  @media (min-width: 480px) and (max-width: 660px) { #tab-network .toolbar .live-badge { order: 4; margin-left: auto; } }
+
+  /* Phone: the LIVE badge is just the green dot (like the Dashboard); the whole 32px target still refreshes the stream */
+  @media (max-width: 660px) {
+    .toolbar .live-badge, .container-toolbar .live-badge {
+      font-size: 0; gap: 0; width: var(--ctl-h); padding: 0; justify-content: center;
+      background: transparent; border-color: transparent;
+    }
+  }
+
+  /* Phone: the green dot is pinned to the top-right corner of every toolbar; the toolbar leaves room for it */
+  @media (max-width: 660px) {
+    .toolbar, .container-toolbar { position: relative; padding-right: 48px; }
+    .toolbar .live-badge, .container-toolbar .live-badge { position: absolute; top: 8px; right: 8px; margin: 0; }
+  }
+  @media (max-width: 660px) { #tab-processes .container-sort { width: 118px; } }
+
+  /* Phone Disk toolbar: Scan and Delete sit to the right of Search */
+  @media (max-width: 660px) {
+    #tab-disk .toolbar #disk-scan-btn, #tab-disk .toolbar #disk-delete-btn { order: 4; }
+  }

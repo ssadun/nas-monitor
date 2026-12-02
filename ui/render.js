@@ -288,6 +288,8 @@ function renderContainers() {
     });
   }
 
+  // Derived sort keys for the phone's Sort By menu (the desktop columns sort on cpuNum/memNum/vethRxKBs directly)
+  list = list.map(c => ({ ...c, ioNum: parseIoBytes(c.blockIO), netNum: (c.vethRxKBs || 0) + (c.vethTxKBs || 0) }));
   list = getSorted(list, containerSort);
 
   // Group depends_on: within each compose project, reorder so that containers
@@ -356,6 +358,10 @@ function renderContainers() {
 
   if (!html) html = `<tr><td colspan="13"><div class="empty-state"><div class="emoji"><i data-lucide="box" style="width:40px;height:40px;stroke-width:1.5;"></i></div>No containers found</div></td></tr>`;
   tbody.innerHTML = html;
+  // Phone cards hide stat cells that have no value (a lone dash)
+  tbody.querySelectorAll('td.col-cpu, td.col-mem, td.col-mem-usage, td.col-net-in, td.col-net-out').forEach(td => {
+    if (/^[–-]?$/.test(td.textContent.trim())) td.classList.add('io-none');
+  });
   lucide.createIcons({ nodes: [tbody] });
   initTableResize();
   updateContainerBulkBar();
@@ -550,6 +556,27 @@ function toggleContainerRow(id, evt) {
 }
 
 // Expand All / Collapse All is a two-segment toggle (same look as Flat / Tree); the active segment is the current state.
+// "1.2MB / 340kB" (Docker BlockIO, read / written) -> total bytes
+function parseIoBytes(str) {
+  const U = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, kib: 1024, mib: 1048576, gib: 1073741824 };
+  return String(str || '').split('/').reduce((sum, part) => {
+    const m = part.trim().match(/^([\d.]+)\s*([a-z]+)$/i);
+    return sum + (m ? parseFloat(m[1]) * (U[m[2].toLowerCase()] || 1) : 0);
+  }, 0);
+}
+
+// Phone Sort By menu: descending, except Name
+function setContainerSort(key) {
+  containerSort = { key, dir: key === 'name' ? 1 : -1 };
+  updateSortHeaders();
+  renderContainers();
+}
+function setProcSort(key) {
+  procSort = { key, dir: key === 'name' || key === 'pid' ? 1 : -1 };
+  updateSortHeaders();
+  render();
+}
+
 function setAllContainers(expand) {
   allContainersExpanded = !!expand;
   if (allContainersExpanded) allData.containers.forEach(c => expandedContainers.add(c.id));

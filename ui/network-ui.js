@@ -161,7 +161,7 @@ function renderNetworkLeft() {
         </div>
         <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">${fmtBytes(n.rxBytes)} rx · ${fmtBytes(n.txBytes)} tx</span>
       </div>
-      <div class="net-sum"><span class="green-text">↓ ${rxKBs}</span><span class="accent-text">↑ ${txKBs}</span><span class="muted">KB/s</span>${attachedRows.length ? `<span class="muted">· ${attachedRows.length} container${attachedRows.length > 1 ? 's' : ''}</span>` : ''}</div>
+      <div class="net-sum"><span class="green-text">↓ ${rxKBs}</span><span class="accent-text">↑ ${txKBs}</span><span class="muted">KB/s</span>${attachedRows.length ? `<span class="net-tags" title="${esc(attachedRows.map(r => r.container.name).join(', '))}">${attachedRows.slice(0, 2).map(r => `<span class="container-tag">${esc(r.container.name)}</span>`).join('')}${attachedRows.length > 2 ? `<span class="muted">+${attachedRows.length - 2}</span>` : ''}</span>` : ''}</div>
       <div class="net-main" style="display:flex;gap:16px;align-items:flex-start;">
         <!-- Sparkline -->
         <svg width="${W}" height="${H}" style="flex-shrink:0;overflow:visible;">

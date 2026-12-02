@@ -126,12 +126,12 @@ function procRow(p, depth, hasChildren, isCollapsed) {
         <span class="accent-text">${p.mem.toFixed(2)}%</span>
       </div>
     </td>
-    <td style="width:100px;font-family:var(--mono);font-size:12px;white-space:nowrap;" data-label="Disk Read">
+    <td class="${p.diskReadKBs > 0 ? '' : 'io-none'}" style="width:100px;font-family:var(--mono);font-size:12px;white-space:nowrap;" data-label="Disk Read">
       ${(p.diskReadKBs > 0)
         ? `<span style="color:var(--green);">↓ ${p.diskReadKBs >= 1024 ? (p.diskReadKBs/1024).toFixed(1)+' MB/s' : p.diskReadKBs.toFixed(1)+' KB/s'}</span>`
         : `<span class="muted">–</span>`}
     </td>
-    <td style="width:100px;font-family:var(--mono);font-size:12px;white-space:nowrap;" data-label="Disk Write">
+    <td class="${p.diskWriteKBs > 0 ? '' : 'io-none'}" style="width:100px;font-family:var(--mono);font-size:12px;white-space:nowrap;" data-label="Disk Write">
       ${(p.diskWriteKBs > 0)
         ? `<span style="color:var(--orange);">↑ ${p.diskWriteKBs >= 1024 ? (p.diskWriteKBs/1024).toFixed(1)+' MB/s' : p.diskWriteKBs.toFixed(1)+' KB/s'}</span>`
         : `<span class="muted">–</span>`}

@@ -579,8 +579,15 @@ if ('serviceWorker' in navigator) {
         <span class="toolbar-label toolbar-info" id="container-count-compose" style="color:var(--muted);">–</span>
         <span class="toolbar-sep">|</span>
         <span class="toolbar-label last-update" id="last-update-containers">–</span>
+        <select class="filter-input container-sort" id="container-sort" title="Sort By" onchange="setContainerSort(this.value)">
+          <option value="name">Sort: Name</option>
+          <option value="memNum">Sort: RAM</option>
+          <option value="cpuNum">Sort: CPU</option>
+          <option value="ioNum">Sort: I/O</option>
+          <option value="netNum">Sort: Network</option>
+        </select>
         <div class="filter-box">
-          <input class="filter-input" type="text" id="filter-input" placeholder="Filter…" oninput="applyFilter()"/>
+          <input class="filter-input" type="text" id="filter-input" placeholder="Search" oninput="applyFilter()"/>
         </div>
         <div class="live-badge" id="container-refresh-btn" onclick="refreshContainerMonitoring()" style="cursor:pointer;" title="Click to refresh"><div class="live-dot"></div> LIVE · 3s</div>
       </div>
@@ -634,13 +641,26 @@ if ('serviceWorker' in navigator) {
           </button>
         </div>
       </div>
+      <select class="filter-input container-sort" id="proc-filterby" title="Filter By" onchange="setProcFilter(this.value)">
+        <option value="">Filter: All</option>
+        <option value="cpu">Filter: High CPU</option>
+        <option value="mem">Filter: High Mem</option>
+        <option value="container">Filter: Container</option>
+      </select>
       <div class="toolbar-spacer"></div>
       <div class="toolbar-right">
         <span class="toolbar-label toolbar-info" id="proc-count-info">–</span>
         <span class="toolbar-sep">|</span>
         <span class="toolbar-label last-update" id="last-update-processes">–</span>
+        <select class="filter-input container-sort" id="proc-sort" title="Sort By" onchange="setProcSort(this.value)">
+          <option value="cpu">Sort: CPU</option>
+          <option value="mem">Sort: RAM</option>
+          <option value="ioNum">Sort: I/O</option>
+          <option value="pid">Sort: PID</option>
+          <option value="name">Sort: Name</option>
+        </select>
         <div class="filter-box">
-          <input class="filter-input" type="text" id="filter-input" placeholder="Filter…" oninput="applyFilter()"/>
+          <input class="filter-input" type="text" id="filter-input" placeholder="Search" oninput="applyFilter()"/>
         </div>
         <div class="live-badge" onclick="startStream()" style="cursor:pointer;" title="Click to refresh"><div class="live-dot"></div> LIVE · 3s</div>
       </div>
@@ -689,7 +709,7 @@ if ('serviceWorker' in navigator) {
       <div class="toolbar-right">
         <span class="toolbar-label last-update" id="last-update-disk">–</span>
         <div class="filter-box">
-          <input class="filter-input" type="text" id="filter-input" placeholder="Filter…" oninput="applyFilter()"/>
+          <input class="filter-input" type="text" id="filter-input" placeholder="Search" oninput="applyFilter()"/>
         </div>
         <div class="live-badge" onclick="startStream()" style="cursor:pointer;" title="Click to refresh"><div class="live-dot"></div> LIVE · 3s</div>
       </div>
@@ -760,7 +780,7 @@ if ('serviceWorker' in navigator) {
 
           <span class="toolbar-label last-update" id="last-update-network">–</span>
           <div class="filter-box">
-            <input class="filter-input" type="text" id="filter-input" placeholder="Filter…" oninput="applyFilter()"/>
+            <input class="filter-input" type="text" id="filter-input" placeholder="Search" oninput="applyFilter()"/>
           </div>
           <div class="live-badge" onclick="startStream()" style="cursor:pointer;" title="Click to refresh"><div class="live-dot"></div> LIVE · 3s</div>
         </div>
@@ -780,7 +800,7 @@ if ('serviceWorker' in navigator) {
           <span class="toolbar-label" id="cat-unassigned-badge" style="font-family:var(--mono);font-size:11px;color:var(--muted);display:none;"></span>
           <span class="toolbar-label last-update" id="last-update-categories">–</span>
           <div class="filter-box">
-            <input class="filter-input" type="text" id="filter-input" placeholder="Filter…" oninput="applyFilter()"/>
+            <input class="filter-input" type="text" id="filter-input" placeholder="Search" oninput="applyFilter()"/>
           </div>
           <div class="live-badge" onclick="startStream()" style="cursor:pointer;" title="Click to refresh"><div class="live-dot"></div> LIVE · 3s</div>
         </div>

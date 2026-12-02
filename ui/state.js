@@ -153,9 +153,14 @@ function updateSortHeaders() {
   });
 }
 
+// ioNum = disk read + write rate (phone Sort By menu); every other key is a plain field
+function sortValue(o, key) {
+  return key === 'ioNum' ? (o.diskReadKBs || 0) + (o.diskWriteKBs || 0) : o[key];
+}
+
 function getSorted(arr, sort) {
   return [...arr].sort((a, b) => {
-    let av = a[sort.key], bv = b[sort.key];
+    let av = sortValue(a, sort.key), bv = sortValue(b, sort.key);
     if (typeof av === 'string') av = av.toLowerCase();
     if (typeof bv === 'string') bv = bv.toLowerCase();
     if (av < bv) return -sort.dir;
@@ -185,6 +190,12 @@ function toggleFilter(mode) {
     document.getElementById('filter-by-menu')?.classList.remove('open');
   }
   render();
+}
+
+// Phone: the Filter By dropdown is replaced by a select with the same values
+function setProcFilter(mode) {
+  filterMode = null;
+  toggleFilter(mode || null);
 }
 
 function toggleFilterDropdown(e) {
