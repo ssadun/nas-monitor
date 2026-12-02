@@ -228,8 +228,8 @@ function sendLoginPage(res, message = '') {
     --border:  #2a2f4a;
     --border2: #353b5e;
     --text:    #e2e8ff;
-    --text2:   #8891b8;
-    --text3:   #545b7a;
+    --text2:   #c3c9e6;
+    --text3:   #c3c9e6;
     --blue:  #4f8ef7;
     --red:     #ef4444;
     --green:   #22c55e;
@@ -239,18 +239,6 @@ function sendLoginPage(res, message = '') {
   html, body {
     height: 100%; background: var(--main-bg);
     color: var(--text); font-family: var(--sans);
-  }
-
-  /* ── animated grid background ── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(79,142,247,.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(79,142,247,.04) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
-    pointer-events: none;
   }
 
   /* ── glow orbs ── */
@@ -273,12 +261,13 @@ function sendLoginPage(res, message = '') {
   /* ── card ── */
   .card {
     width: 100%; max-width: 400px;
-    background: rgba(20,23,32,.85);
-    border: 1px solid var(--border2);
+    background: rgba(28,32,48,.55);
+    border: none;
     border-radius: 20px;
     padding: 40px 36px;
-    backdrop-filter: blur(20px);
-    box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(79,142,247,.06);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 32px 80px rgba(0,0,0,.45);
     animation: rise .4s cubic-bezier(.22,1,.36,1) both;
   }
   @keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
@@ -349,7 +338,7 @@ function sendLoginPage(res, message = '') {
     border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(79,142,247,.15);
   }
-  input::placeholder { color: var(--text3); }
+  input::placeholder { color: #8a92b5; }
 
   /* ── submit button ── */
   .submit-btn {
@@ -357,7 +346,7 @@ function sendLoginPage(res, message = '') {
     padding: 12px;
     background: linear-gradient(135deg, #4f8ef7 0%, #8b5cf6 100%);
     border: none; border-radius: 10px;
-    color: #fff; font-family: var(--sans); font-size: 15px; font-weight: 700;
+    color: #e2e8ff; font-family: var(--sans); font-size: 15px; font-weight: 700;
     cursor: pointer; letter-spacing: .2px;
     position: relative; overflow: hidden;
     transition: opacity .15s, transform .15s, box-shadow .15s;
@@ -401,15 +390,7 @@ function sendLoginPage(res, message = '') {
   <div class="page">
     <div class="card">
       <div class="logo-area">
-        <div class="logo-icon"><svg width="52" height="52" viewBox="0 0 24 24" fill="#e8edf4" stroke="#4f8ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" version="1.1" id="svg5" sodipodi:docname="nas-monitor.svg" inkscape:version="1.4.3 (0d15f75, 2025-12-25)" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
-  <defs id="defs5"></defs>
-  <sodipodi:namedview id="namedview5" pagecolor="#ffffff" bordercolor="#000000" borderopacity="0.25" inkscape:showpageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0" inkscape:deskcolor="#d1d1d1" inkscape:zoom="1.6621094" inkscape:cx="225.01528" inkscape:cy="258.40658" inkscape:window-width="1920" inkscape:window-height="1111" inkscape:window-x="-9" inkscape:window-y="-9" inkscape:window-maximized="1" inkscape:current-layer="svg5"></sodipodi:namedview>
-  <rect style="display:inline;fill:#e8edf4;fill-opacity:1;stroke-width:0;stroke-dasharray:none" id="rect1" width="15.963737" height="8.2350178" x="4.0329027" y="12.747356"></rect>
-  <path d="M 12,2 V 5" id="path2" style="display:inline"></path>
-  <path d="M 19,13 V 7 A 2,2 0 0 0 17,5 H 7 A 2,2 0 0 0 5,7 v 6" id="path3" style="display:inline"></path>
-  <path d="M 19.38,20 A 11.6,11.6 0 0 0 21,14 l -8.188,-3.639 a 2,2 0 0 0 -1.624,0 L 3,14 a 11.6,11.6 0 0 0 2.81,7.76" fill="#e8edf4" id="path4" style="display:inline;fill:#e8edf4;fill-opacity:0"></path>
-  <path d="m 2,21 c 0.6,0.5 1.2,1 2.5,1 2.5,0 2.5,-2 5,-2 1.3,0 1.9,0.5 2.5,1 0.6,0.5 1.2,1 2.5,1 2.5,0 2.5,-2 5,-2 1.3,0 1.9,0.5 2.5,1" fill="none" id="path5" style="display:inline"></path>
-</svg></div>
+        <div class="logo-icon"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l8.5 4.25L12 11.5 3.5 7.25z" stroke="#4f8ef7" stroke-width="1.75"/><path d="M3.5 12L12 16.25 20.5 12" stroke="#e2e8ff" stroke-width="1.75"/><path d="M3.5 16.75L12 21l8.5-4.25" stroke="#e2e8ff" stroke-width="1.75" opacity=".55"/></svg></div>
         <div class="logo-name">NAS <span>Monitor</span></div>
         <div class="logo-sub">Real-time system monitor</div>
         <div class="live-pill"><div class="live-dot"></div> System Online</div>

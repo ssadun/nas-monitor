@@ -13,7 +13,7 @@
     --accent:    #4f8ef7;
     --blue-dark: #477ed9;
     --lavender:  #8b5cf6;
-    --white:     #f2ffff;
+    --white:     #e2e8ff;
     --green:     #22c55e;
     --yellow:    #eab308;
     --red:       #ef4444;
@@ -183,7 +183,7 @@
     padding: 1px 6px; font-size: 11px; font-family: var(--mono);
     font-weight: 700;
   }
-  .tab-btn.active .tab-badge { background: rgba(0,0,0,.25); color: white; }
+  .tab-btn.active .tab-badge { background: rgba(0,0,0,.25); color: #e2e8ff; }
   .tab-btn:not(.active) .tab-badge { background: var(--bg4); color: var(--muted); }
 
   /* ─── Sidebar ─────────────────────────────────────────────── */
@@ -229,12 +229,7 @@
     margin-left: 68px;
     transition: margin-left 0.3s ease;
   }
-  body.sidebar-expanded header {
-    margin-left: calc(var(--sidebar-width) - 1px);
-  }
-  body.sidebar-expanded.sidebar-resizing header {
-    transition: none;
-  }
+  /* Expanded sidebar overlays the content (it no longer pushes header/main) */
   .sidebar-toggle {
     position: relative;
     overflow: hidden;
@@ -257,21 +252,16 @@
     z-index: 102;
     text-align: left;
   }
+  /* Logo mark: 44px, centered in the 69px rail when collapsed; same size when expanded */
   .sidebar-toggle-icon {
-    position: absolute;
-    top: -6px;
-    left: -6px;
-    width: 76px;
-    height: 76px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-    opacity: 0.4;
-    pointer-events: none;
-    overflow: hidden;
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    color: var(--text); pointer-events: none; transition: left .3s ease, width .3s ease, height .3s ease;
   }
-  .sidebar-toggle-icon svg { width: 76px; height: 76px; }
+  .sidebar-toggle-icon svg { width: 100%; height: 100%; }
+  /* Expanded: the logo keeps its collapsed size (44px at left 12) and the title sits right next to it */
+  body.sidebar-expanded .sidebar-toggle-text { padding-left: 66px; padding-right: 32px; align-items: center; text-align: center; }
+  body.sidebar-expanded .sidebar-toggle-name { white-space: nowrap; }
   .sidebar-toggle-text {
     display: flex;
     flex-direction: column;
@@ -280,7 +270,7 @@
     flex: 1;
     position: relative;
     z-index: 1;
-    padding-left: 60px;
+    padding-left: 46px;
   }
   .sidebar-toggle-name {
     font-size: 17px;
@@ -313,33 +303,26 @@
     padding: 0;
     overflow: hidden;
   }
-  body:not(.sidebar-expanded) .sidebar-toggle-icon {
-    position: absolute;
-    top: -6px;
-    left: -6px;
-    width: 76px;
-    height: 76px;
-    opacity: 0.4;
-    overflow: hidden;
-  }
-  body:not(.sidebar-expanded) .sidebar-toggle-icon svg { width: 76px; height: 76px; }
   /* floating collapse/expand chip pinned to right-center of the sidebar toggle */
   .sidebar-float-btn {
     position: absolute;
     top: 50%;
-    right: -14px;
+    right: -1px;
     transform: translateY(-50%);
-    width: 28px;
-    height: 28px;
+    width: 15px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--bg2);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 14px 0 0 14px;
+    border-right: none;
     cursor: pointer;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+    padding: 0 0 2px 2px;
     color: var(--muted);
     letter-spacing: 0.5px;
     z-index: 103;
@@ -454,10 +437,7 @@
     padding: 10px;
     gap: 0;
   }
-  body.sidebar-expanded main {
-    margin-left: 200px;
-  }
-  body:not(.sidebar-expanded) main {
+  main {
     margin-left: 68px;
   }
   main {
@@ -2176,7 +2156,7 @@
     font-family: var(--sans); font-size: 12px; color: var(--slate);
     transition: all .15s;
   }
-  .view-btn.active { background: var(--accent); color: white; }
+  .view-btn.active { background: var(--accent); color: #e2e8ff; }
   .toolbar-spacer { flex: 1; }
   .toolbar-info { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .toolbar-label { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -2637,7 +2617,7 @@
   @media (hover: hover) and (pointer: fine) {
     .catedit-color-btn:hover { transform: scale(1.15); }
   }
-  .catedit-color-btn.selected { border-color: white; transform: scale(1.15); }
+  .catedit-color-btn.selected { border-color: #e2e8ff; transform: scale(1.15); }
   .catedit-hex-row {
     display: flex; align-items: center; gap: 10px; margin-top: 10px;
   }
@@ -2701,7 +2681,7 @@
   .restart-policy-retries:focus { border-color: var(--accent); }
   .restart-policy-save {
     background: var(--accent); border: none; border-radius: 6px;
-    color: white; font-family: var(--sans); font-size: 12px;
+    color: #e2e8ff; font-family: var(--sans); font-size: 12px;
     font-weight: 600; padding: 4px 14px; cursor: pointer;
     transition: opacity .15s;
   }
@@ -3271,7 +3251,7 @@
   @media (min-width: 661px) {
     .sidebar-item { color: var(--sidebar-idle-color, var(--text)); }
     .sidebar-item.active { color: var(--sidebar-active-color, var(--text)); }
-    .sidebar-subitem, .sidebar-subitem:hover { color: var(--item-color, var(--accent)); }
+    .sidebar-subitem, .sidebar-subitem:hover { color: #c3c9e6; }
   }
   @media (min-width: 661px) and (hover: hover) and (pointer: fine) {
     .sidebar-item:hover { color: var(--sidebar-active-color, var(--text)); }
@@ -3289,3 +3269,180 @@
     --muted: #8a92b5;
     --slate: #b3bad9;
   }
+
+  /* Metrics strip: each card is glass; the 1px gaps show the page between them */
+  .metrics-strip { background: transparent; border: none; }
+  .metrics-strip .metric-card {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .metrics-strip .metric-card { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Desktop sidebar: glass, floating over the content when expanded */
+  @media (min-width: 661px) {
+    .sidebar {
+      background: rgba(28,32,48,.6);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+    .sidebar.expanded { box-shadow: 0 8px 32px rgba(0,0,0,.45); }
+  }
+
+  /* Every modal button: neutral at rest (like the container detail header), variant color on hover only */
+  .list-btn.blue, .list-btn.green, .list-btn.red, .list-btn.lavender, .list-btn.autoscroll,
+  .newcompose-btn.template, .newcompose-btn.cancel, .newcompose-btn.save,
+  .catmgr-btn.edit, .catmgr-btn.del,
+  .archive-view-btn, .archive-restore-btn, .archive-delete-btn {
+    color: var(--btn-idle); border-color: var(--border2);
+  }
+  .list-btn.autoscroll.on { color: var(--green); }
+  .catmgr-add-btn { background: none; border: 1px dashed var(--border2); color: var(--btn-idle); }
+  @media (hover: hover) and (pointer: fine) {
+    .list-btn.blue:hover { color: var(--blue-dark); }
+    .list-btn.green:hover, .list-btn.autoscroll:hover { color: var(--green); }
+    .list-btn.red:hover { color: var(--red); }
+    .list-btn.lavender:hover { color: var(--lavender); }
+    .newcompose-btn.template:hover:not(:disabled) { color: var(--lavender); }
+    .newcompose-btn.cancel:hover:not(:disabled) { color: var(--red); }
+    .newcompose-btn.save:hover:not(:disabled) { color: var(--green); }
+    .catmgr-btn.edit:hover { color: var(--accent); }
+    .catmgr-btn.del:hover { color: var(--red); }
+    .archive-view-btn:hover:enabled { color: var(--blue-dark); }
+    .archive-restore-btn:hover:enabled { color: var(--green); }
+    .archive-delete-btn:hover:enabled { color: var(--red); }
+    .catmgr-add-btn:hover { color: var(--accent); }
+  }
+
+  /* Selected sidebar item: "burned in" — dark gradient plus a faint tint of its own color */
+  @media (min-width: 661px) {
+    .sidebar-item.active, .sidebar-parent.open > .sidebar-item {
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.14)),
+        color-mix(in srgb, var(--sidebar-active-color, var(--accent)) 10%, transparent);
+    }
+  }
+  @media (min-width: 661px) and (hover: hover) and (pointer: fine) {
+    .sidebar-item:hover { background: rgba(226,232,255,.06); }
+  }
+  @media (min-width: 661px) and (hover: hover) and (pointer: fine) {
+    .sidebar-subitem:hover { background: rgba(226,232,255,.06); }
+  }
+
+  /* ─── Sidebar · live stats nav ─────────────────────────────────────────────────
+     Each area shows its live figure and a thin bar; Docker tools are a collapsible
+     3-column grid; Settings / Credentials / Log Out are a 3-column row at the bottom. */
+  :root { --sidebar-width: 240px; }
+  .snav-live {
+    display: flex; align-items: center; gap: 6px; padding: 12px 20px 6px;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .snav-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .sidebar-item.snav { flex-wrap: wrap; row-gap: 7px; padding: 9px 8px; }
+  .snav-val {
+    margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 500;
+    color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .sidebar-item.snav.active .snav-val { color: var(--text); }
+  .snav-bar {
+    flex-basis: 100%; height: 3px; margin-left: 34px; border-radius: 2px;
+    background: rgba(226,232,255,.07); overflow: hidden;
+  }
+  .snav-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--muted); transition: width .4s ease; }
+  .sidebar-item.snav.active .snav-bar i { background: var(--sidebar-active-color); }
+
+  .snav-group {
+    display: flex; align-items: center; width: calc(100% - 12px);
+    margin: 12px 6px 2px; padding: 12px 8px 4px;
+    background: none; border: none; border-top: 1px solid rgba(226,232,255,.07);
+    color: var(--muted); font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: .3px;
+    cursor: pointer; text-align: left;
+  }
+  .snav-chev { margin-left: auto; width: 14px; height: 14px; transition: transform .2s ease; }
+  .snav-group.closed .snav-chev { transform: rotate(-90deg); }
+  .snav-grp { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .22s ease, opacity .22s ease; }
+  .snav-grp > div { overflow: hidden; min-height: 0; }
+  .snav-group.closed + .snav-grp { grid-template-rows: 0fr; opacity: 0; }
+
+  .snav-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 6px; }
+  .sidebar-section.bottom .snav-tools { padding-bottom: 10px; }
+  .snav-tool {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0;
+    padding: 10px 2px; border: none; border-radius: 10px; background: none; cursor: pointer;
+    color: var(--muted); font-family: var(--sans); font-size: 11px; font-weight: 500;
+  }
+  .snav-tool span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .snav-tool svg { width: 18px; height: 18px; stroke-width: 1.75; color: #c3c9e6; }
+  .snav-tool.logout svg { color: var(--red); }
+  @media (hover: hover) and (pointer: fine) {
+    .snav-tool:hover {
+      color: var(--text);
+      background: rgba(226,232,255,.06);
+    }
+    .snav-group:hover { color: var(--text); }
+  }
+
+  /* Collapsed rail: icons only */
+  body:not(.sidebar-expanded) .snav-val,
+  body:not(.sidebar-expanded) .snav-live span,
+  body:not(.sidebar-expanded) .snav-group span,
+  body:not(.sidebar-expanded) .snav-chev,
+  body:not(.sidebar-expanded) .snav-tool span { display: none; }
+  body:not(.sidebar-expanded) .snav-live { justify-content: center; padding: 12px 0 6px; }
+  body:not(.sidebar-expanded) .snav-group { justify-content: center; width: calc(100% - 16px); margin: 10px 8px 2px; padding: 6px 0 0; }
+  body:not(.sidebar-expanded) .snav-tools { grid-template-columns: 1fr; padding: 2px 8px; }
+  body:not(.sidebar-expanded) .snav-tool { padding: 9px 0; }
+
+  /* ─── Sidebar · match preview/menus.html option C ──────────────────────────────
+     Quiet chrome: Inter regular, muted icons, one accent on the selected row, a faint surface for
+     the selection, no blue header bar. Collapsed rail is untouched (all rules are expanded-only). */
+  .sidebar-toggle { background: transparent; border-bottom: none; }
+  @media (hover: hover) and (pointer: fine) { .sidebar-toggle:hover { background: transparent; color: var(--text); } }
+  .sidebar-toggle-name { font-size: 23px; font-weight: 600; letter-spacing: -.2px; opacity: 1; }
+  .sidebar-toggle-motto { display: none; }
+
+  body.sidebar-expanded .sidebar-item.snav {
+    width: calc(100% - 16px); margin: 2px 8px; padding: 10px 12px; border-radius: 10px;
+    font-family: var(--sans); font-size: 14px; font-weight: 400; gap: 10px; row-gap: 8px;
+  }
+  .sidebar-item.snav .sidebar-item-icon { color: var(--muted); }
+  .sidebar-item.snav .sidebar-item-icon svg { width: 18px; height: 18px; stroke-width: 1.75; }
+  .sidebar-item.snav.active { background: rgba(226,232,255,.06); color: var(--text); }
+  .sidebar-item.snav.active .sidebar-item-icon { color: var(--sidebar-active-color, var(--accent)); }
+  .sidebar-item.snav.active .snav-bar i { background: var(--sidebar-active-color, var(--accent)); }
+  @media (min-width: 661px) {
+    .sidebar-item.snav.active { color: var(--text); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-item.snav:hover { color: var(--text); }
+    .sidebar-item.snav:hover .sidebar-item-icon { color: #c3c9e6; }
+    .sidebar-item.snav.active:hover .sidebar-item-icon { color: var(--sidebar-active-color, var(--accent)); }
+  }
+  .sidebar-item.snav .snav-val { font-size: 12px; font-weight: 400; }
+
+  body.sidebar-expanded .snav-live { padding: 10px 20px 12px; font-size: 12px; }
+  body.sidebar-expanded .snav-group {
+    width: 100%; margin: 16px 0 0; padding: 0 20px; border-top: none;
+    font-size: 12px; font-weight: 400; letter-spacing: 0;
+  }
+  body.sidebar-expanded .snav-tools {
+    margin: 14px 16px 0; padding: 12px 0 0; border-top: 1px solid rgba(226,232,255,.07); gap: 6px;
+  }
+  body.sidebar-expanded .sidebar-section.bottom .snav-tools { margin-bottom: 14px; }
+  body.sidebar-expanded .snav-tool { padding: 10px 4px; gap: 6px; border-radius: 10px; font-size: 11px; font-weight: 400; }
+
+  /* Resize highlight: 3px line (grab area stays 6px) */
+  .sidebar-resize-handle.resizing { background: linear-gradient(90deg, transparent 2.5px, rgba(79,142,247,.45) 2.5px 5.5px, transparent 5.5px); }
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-resize-handle:hover { background: linear-gradient(90deg, transparent 2.5px, rgba(79,142,247,.45) 2.5px 5.5px, transparent 5.5px); }
+  }
+
+  /* Collapsed rail: keep the status bars, as a short bar centered under each icon */
+  body:not(.sidebar-expanded) .sidebar-item.snav { flex-wrap: wrap; row-gap: 6px; padding: 9px 10px; }
+  body:not(.sidebar-expanded) .snav-bar { flex-basis: 100%; width: 100%; margin: 0; height: 3px; }
+
+  /* Docker tool icons take their own color only when selected (Categories tab) or pressed */
+  .snav-grp .snav-tool.active svg, .snav-grp .snav-tool:active svg { color: var(--item-color, #c3c9e6); }
+  .snav-tool.active { color: var(--text); background: rgba(226,232,255,.06); }

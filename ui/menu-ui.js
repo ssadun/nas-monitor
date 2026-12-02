@@ -29,45 +29,15 @@ const SIDEBAR_TAB_NAMES = ['containers', 'processes', 'disk', 'network', 'catego
     button.classList.toggle('active', button.dataset.tab === currentTab);
   });
 
-  // Restore containers sub-menu open state (default: open)
-  const submenuOpen = sessionStorage.getItem('containers-submenu-open') !== 'false';
-  if (submenuOpen) {
-    const parent = document.getElementById('containers-parent');
-    if (parent) parent.classList.add('open');
-  } else {
-    const submenu = document.getElementById('containers-submenu');
-    if (submenu) submenu.classList.add('closed');
+  // Docker tools group: open by default, remembered for the session
+  if (sessionStorage.getItem('snav-docker-open') === 'false') {
+    document.getElementById('snav-docker-toggle')?.classList.add('closed');
   }
+  document.querySelectorAll('.snav-tool[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
+  // Categories lives under Containers, so keep Containers highlighted there
+  if (currentTab === 'categories') document.querySelector('.sidebar-item[data-tab="containers"]')?.classList.add('active');
 
-  // Restore network sub-menu open state (default: closed)
-  const networkSubmenuOpen = sessionStorage.getItem('network-submenu-open') === 'true';
-  if (networkSubmenuOpen) {
-    const parent = document.getElementById('network-parent');
-    const submenu = document.getElementById('network-submenu');
-    if (parent) parent.classList.add('open');
-    if (submenu) submenu.classList.remove('closed');
-  }
-
-  // Mark containers parent active when containers tab is current
-  if (currentTab === 'containers') {
-    const parent = document.getElementById('containers-parent');
-    if (parent) parent.querySelector('.sidebar-item')?.classList.add('active');
-  }
-  // Mark network parent active when network tab is current
-  if (currentTab === 'network') {
-    const parent = document.getElementById('network-parent');
-    if (parent) parent.querySelector('.sidebar-item')?.classList.add('active');
-  }
-
-  // On mobile the sidebar is an off-canvas drawer — always start closed,
-  // ignoring any persisted desktop "expanded" rail state.
-  const isMobileView = window.matchMedia('(max-width: 660px)').matches;
-  const sidebarExpanded = !isMobileView && sessionStorage.getItem('sidebar-expanded') === 'true';
-  if (sidebarExpanded) {
-    document.body.classList.add('sidebar-expanded');
-    const sidebar = document.getElementById('sidebar');
-    if (sidebar) sidebar.classList.add('expanded');
-  }
+  // The sidebar (desktop overlay and mobile drawer) always starts collapsed; a reload closes it.
 
   const savedWidth = parseInt(localStorage.getItem('sidebar-width'), 10);
   if (savedWidth) {
@@ -82,38 +52,11 @@ const SIDEBAR_TAB_NAMES = ['containers', 'processes', 'disk', 'network', 'catego
   }
 })();
 
-function toggleContainersMenu() {
-  const parent = document.getElementById('containers-parent');
-  const submenu = document.getElementById('containers-submenu');
-  if (!parent || !submenu) return;
-  const isOpen = parent.classList.contains('open');
-  parent.classList.toggle('open', !isOpen);
-  submenu.classList.toggle('closed', isOpen);
-  sessionStorage.setItem('containers-submenu-open', String(!isOpen));
-  // Collapse network menu when opening containers menu
-  if (!isOpen) {
-    const np = document.getElementById('network-parent');
-    const ns = document.getElementById('network-submenu');
-    if (np && ns) { np.classList.remove('open'); ns.classList.add('closed'); sessionStorage.setItem('network-submenu-open', 'false'); }
-  }
-  switchTab('containers');
-}
-
-function toggleNetworkMenu() {
-  const parent = document.getElementById('network-parent');
-  const submenu = document.getElementById('network-submenu');
-  if (!parent || !submenu) return;
-  const isOpen = parent.classList.contains('open');
-  parent.classList.toggle('open', !isOpen);
-  submenu.classList.toggle('closed', isOpen);
-  sessionStorage.setItem('network-submenu-open', String(!isOpen));
-  // Collapse containers menu when opening network menu
-  if (!isOpen) {
-    const cp = document.getElementById('containers-parent');
-    const cs = document.getElementById('containers-submenu');
-    if (cp && cs) { cp.classList.remove('open'); cs.classList.add('closed'); sessionStorage.setItem('containers-submenu-open', 'false'); }
-  }
-  switchTab('network');
+function toggleDockerTools() {
+  const t = document.getElementById('snav-docker-toggle');
+  if (!t) return;
+  t.classList.toggle('closed');
+  sessionStorage.setItem('snav-docker-open', String(!t.classList.contains('closed')));
 }
 
 function logout() {
@@ -134,32 +77,9 @@ function switchTab(name) {
   document.querySelectorAll('.mobile-bottom-nav-btn[data-tab]').forEach((button) => {
     button.classList.toggle('active', button.dataset.tab === name);
   });
-  // Keep containers parent button highlighted when any sub-item tab is active
-  const containersBtn = document.querySelector('#containers-parent > .sidebar-item');
-  const subTabs = ['containers', 'categories'];
-  if (containersBtn) {
-    containersBtn.classList.toggle('active', subTabs.includes(name));
-  }
-  // Collapse Docker Management submenu when switching to a non-Docker tab
-  if (!subTabs.includes(name)) {
-    const parent = document.getElementById('containers-parent');
-    const submenu = document.getElementById('containers-submenu');
-    if (parent && submenu) {
-      parent.classList.remove('open');
-      submenu.classList.add('closed');
-      sessionStorage.setItem('containers-submenu-open', 'false');
-    }
-  }
-  // Collapse Network submenu when switching to a non-network tab
-  if (name !== 'network') {
-    const np = document.getElementById('network-parent');
-    const ns = document.getElementById('network-submenu');
-    if (np && ns) {
-      np.classList.remove('open');
-      ns.classList.add('closed');
-      sessionStorage.setItem('network-submenu-open', 'false');
-    }
-  }
+  document.querySelectorAll('.snav-tool[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  // Categories lives under Containers, so keep Containers highlighted there
+  if (name === 'categories') document.querySelector('.sidebar-item[data-tab="containers"]')?.classList.add('active');
   const filterInput = document.getElementById('filter-input');
   if (filterInput) filterInput.value = '';
   filterText = '';
@@ -171,7 +91,7 @@ function switchTab(name) {
 function updateSidebarToggleLabel() {
   const label = document.getElementById('sidebar-toggle-label');
   if (!label) return;
-  label.textContent = document.body.classList.contains('sidebar-expanded') ? '<<' : '>>';
+  label.textContent = document.body.classList.contains('sidebar-expanded') ? '‹' : '›';
 }
 
 function toggleSidebar() {
@@ -276,3 +196,14 @@ function initSidebarResize() {
 }
 
 window.addEventListener('DOMContentLoaded', initSidebarResize);
+
+// Docker tools stay highlighted (colored) while their dialog is open
+(function watchToolDialogs() {
+  document.querySelectorAll('.snav-tool[data-modal]').forEach((btn) => {
+    const target = document.getElementById(btn.dataset.modal);
+    if (!target) return;
+    const sync = () => btn.classList.toggle('active', target.classList.contains('open'));
+    new MutationObserver(sync).observe(target, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  });
+})();

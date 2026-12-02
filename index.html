@@ -28,7 +28,7 @@ if ('serviceWorker' in navigator) {
 <body>
 
 <div id="loading">
-  <div class="icon"><svg width="52" height="52" viewBox="0 0 24 24" fill="#e8edf4" stroke="#4f8ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect style="fill:#e8edf4;fill-opacity:1;stroke-width:0" width="15.963737" height="8.2350178" x="4.0329027" y="12.747356"/><path d="M 12,2 V 5"/><path d="M 19,13 V 7 A 2,2 0 0 0 17,5 H 7 A 2,2 0 0 0 5,7 v 6"/><path d="M 19.38,20 A 11.6,11.6 0 0 0 21,14 l -8.188,-3.639 a 2,2 0 0 0 -1.624,0 L 3,14 a 11.6,11.6 0 0 0 2.81,7.76" fill="#e8edf4" style="fill-opacity:0"/><path d="m 2,21 c 0.6,0.5 1.2,1 2.5,1 2.5,0 2.5,-2 5,-2 1.3,0 1.9,0.5 2.5,1 0.6,0.5 1.2,1 2.5,1 2.5,0 2.5,-2 5,-2 1.3,0 1.9,0.5 2.5,1" fill="none"/></svg></div>
+  <div class="icon"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l8.5 4.25L12 11.5 3.5 7.25z" stroke="#4f8ef7" stroke-width="1.75"/><path d="M3.5 12L12 16.25 20.5 12" stroke="#e2e8ff" stroke-width="1.75"/><path d="M3.5 16.75L12 21l8.5-4.25" stroke="#e2e8ff" stroke-width="1.75" opacity=".55"/></svg></div>
   <p>Connecting to NAS Monitor…</p>
 </div>
 
@@ -256,7 +256,7 @@ if ('serviceWorker' in navigator) {
       <div style="display:flex;gap:6px;align-items:center;">
         <span style="font-size:11px;color:var(--muted);font-family:var(--mono);">Shell:</span>
         <button id="console-bash-btn" onclick="switchShell('bash')"
-          style="padding:3px 10px;border-radius:5px;border:1px solid var(--border2);background:var(--accent);color:white;font-family:var(--mono);font-size:11px;cursor:pointer;">bash</button>
+          style="padding:3px 10px;border-radius:5px;border:1px solid var(--border2);background:var(--accent);color:#e2e8ff;font-family:var(--mono);font-size:11px;cursor:pointer;">bash</button>
         <button id="console-sh-btn" onclick="switchShell('sh')"
           style="padding:3px 10px;border-radius:5px;border:1px solid var(--border2);background:none;color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;">sh</button>
       </div>
@@ -444,80 +444,53 @@ if ('serviceWorker' in navigator) {
 <div class="sidebar" id="sidebar">
   <div class="sidebar-resize-handle" id="sidebar-resize-handle" title="Drag to resize"></div>
   <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
-    <span class="sidebar-toggle-icon"><i data-lucide="ship"></i></span>
+    <span class="sidebar-toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8.5 4.25L12 11.5 3.5 7.25z" stroke="#4f8ef7" stroke-width="1.75"/><path d="M3.5 12L12 16.25 20.5 12" stroke="currentColor" stroke-width="1.75"/><path d="M3.5 16.75L12 21l8.5-4.25" stroke="currentColor" stroke-width="1.75" opacity=".55"/></svg></span>
     <span class="sidebar-toggle-text">
       <span class="sidebar-toggle-name">NAS <span style="color:var(--accent)">Monitor</span></span>
       <span class="sidebar-toggle-motto">System Diagnostics</span>
     </span>
-    <div class="sidebar-float-btn" id="sidebar-toggle-label">>></div>
+    <div class="sidebar-float-btn" id="sidebar-toggle-label">›</div>
   </button>
   <div class="sidebar-nav">
     <div class="sidebar-section">
-
-      <!-- Docker Management — expandable parent -->
-      <div class="sidebar-parent" id="containers-parent">
-        <button class="sidebar-item" data-tab="containers" data-icon="box" data-idle-color="#c3c9e6" data-active-color="#4f8ef7" onclick="toggleContainersMenu()">
-          <span class="sidebar-item-text">Docker Management</span>
-          <span class="sidebar-item-chevron"><i data-lucide="chevron-down"></i></span>
-        </button>
-        <div class="sidebar-submenu" id="containers-submenu">
-          <button class="sidebar-subitem" style="--item-color:#22c55e" onclick="openNewComposeModal()">
-            <span class="subitem-icon"><i data-lucide="file-plus"></i></span>
-            <span class="subitem-text">New Compose</span>
-          </button>
-          <button class="sidebar-subitem" style="--item-color:#f97316" onclick="openArchiveBrowserModal()">
-            <span class="subitem-icon"><i data-lucide="archive"></i></span>
-            <span class="subitem-text">Archive</span>
-          </button>
-          <button class="sidebar-subitem" style="--item-color:var(--coral)" onclick="switchTabFromSidebar('categories')">
-            <span class="subitem-icon"><i data-lucide="folder-open"></i></span>
-            <span class="subitem-text">Categories</span>
-          </button>
-          <button class="sidebar-subitem" style="--item-color:#eab308" onclick="openDockerVolumesModal()">
-            <span class="subitem-icon"><i data-lucide="hard-drive"></i></span>
-            <span class="subitem-text">Volumes</span>
-          </button>
-          <button class="sidebar-subitem" style="--item-color:#8b5cf6" onclick="openImageUpdatesModal()">
-            <span class="subitem-icon"><i data-lucide="arrow-up-circle"></i></span>
-            <span class="subitem-text">Image Updates</span>
-          </button>
-          <button class="sidebar-subitem" style="--item-color:#ef4444" onclick="openPruneModal()">
-            <span class="subitem-icon"><i data-lucide="archive-x"></i></span>
-            <span class="subitem-text">Prune</span>
-          </button>
-        </div>
-      </div>
-
-      <button class="sidebar-item" data-tab="processes" data-icon="cpu"     data-idle-color="#c3c9e6" data-active-color="#22c55e" onclick="switchTabFromSidebar('processes')">
-        <span class="sidebar-item-text">System Processes</span>
+      <div class="snav-live"><i></i><span id="snav-live-text">Live · 3s</span></div>
+      <button class="sidebar-item snav" data-tab="containers" data-icon="box" data-idle-color="#c3c9e6" data-active-color="#4f8ef7" onclick="switchTabFromSidebar('containers')">
+        <span class="sidebar-item-text">Containers</span><span class="snav-val" id="snav-containers">–</span>
+        <span class="snav-bar"><i id="snav-containers-bar"></i></span>
       </button>
-      <button class="sidebar-item" data-tab="disk" data-icon="server"    data-idle-color="#c3c9e6" data-active-color="#eab308" onclick="switchTabFromSidebar('disk')">
-        <span class="sidebar-item-text">Disk Usage</span>
+      <button class="sidebar-item snav" data-tab="processes" data-icon="cpu" data-idle-color="#c3c9e6" data-active-color="#22c55e" onclick="switchTabFromSidebar('processes')">
+        <span class="sidebar-item-text">Processes</span><span class="snav-val" id="snav-processes">–</span>
+        <span class="snav-bar"><i id="snav-processes-bar"></i></span>
       </button>
-      <!-- Network Utilization — expandable parent -->
-      <div class="sidebar-parent" id="network-parent">
-        <button class="sidebar-item" data-tab="network" data-icon="network" data-idle-color="#c3c9e6" data-active-color="#8b5cf6" onclick="toggleNetworkMenu()">
-          <span class="sidebar-item-text">Network Utilization</span>
-          <span class="sidebar-item-chevron"><i data-lucide="chevron-down"></i></span>
-        </button>
-        <div class="sidebar-submenu closed" id="network-submenu">
-          <button class="sidebar-subitem" style="--item-color:var(--coral)" onclick="openNetworkMgr()">
-            <span class="subitem-icon"><i data-lucide="cable"></i></span>
-            <span class="subitem-text">Manage Networks</span>
-          </button>
+      <button class="sidebar-item snav" data-tab="disk" data-icon="hard-drive" data-idle-color="#c3c9e6" data-active-color="#eab308" onclick="switchTabFromSidebar('disk')">
+        <span class="sidebar-item-text">Disk</span><span class="snav-val" id="snav-disk">–</span>
+        <span class="snav-bar"><i id="snav-disk-bar"></i></span>
+      </button>
+      <button class="sidebar-item snav" data-tab="network" data-icon="network" data-idle-color="#c3c9e6" data-active-color="#8b5cf6" onclick="switchTabFromSidebar('network')">
+        <span class="sidebar-item-text">Network</span><span class="snav-val" id="snav-network">–</span>
+        <span class="snav-bar"><i id="snav-network-bar"></i></span>
+      </button>
+      <button class="snav-group" id="snav-docker-toggle" onclick="toggleDockerTools()" title="Docker">
+        <span>Docker</span><i data-lucide="chevron-down" class="snav-chev"></i>
+      </button>
+      <div class="snav-grp" id="snav-docker"><div>
+        <div class="snav-tools">
+          <button class="snav-tool" style="--item-color:#22c55e" data-modal="newcompose-modal" onclick="openNewComposeModal()" title="New Compose"><i data-lucide="file-plus"></i><span>Compose</span></button>
+          <button class="snav-tool" style="--item-color:#f97316" data-modal="archivebrowser-modal" onclick="openArchiveBrowserModal()" title="Archive"><i data-lucide="archive"></i><span>Archive</span></button>
+          <button class="snav-tool" data-tab="categories" style="--item-color:var(--coral)" onclick="switchTabFromSidebar('categories')" title="Categories"><i data-lucide="folder-open"></i><span>Categories</span></button>
+          <button class="snav-tool" style="--item-color:#eab308" data-modal="volmgr-backdrop" onclick="openDockerVolumesModal()" title="Volumes"><i data-lucide="database"></i><span>Volumes</span></button>
+          <button class="snav-tool" style="--item-color:#8b5cf6" data-modal="imgupdate-modal" onclick="openImageUpdatesModal()" title="Image Updates"><i data-lucide="arrow-up-circle"></i><span>Updates</span></button>
+          <button class="snav-tool" style="--item-color:#ef4444" data-modal="prune-modal" onclick="openPruneModal()" title="Prune"><i data-lucide="archive-x"></i><span>Prune</span></button>
+          <button class="snav-tool" style="--item-color:var(--coral)" data-modal="netmgr-backdrop" onclick="openNetworkMgr()" title="Manage Networks"><i data-lucide="cable"></i><span>Networks</span></button>
         </div>
-      </div>
+      </div></div>
     </div>
     <div class="sidebar-section bottom">
-      <button class="sidebar-item" data-icon="settings"   data-idle-color="#c3c9e6" data-active-color="#f2ffff" onclick="openSettingsModal(); closeSidebar();">
-        <span class="sidebar-item-text">Settings</span>
-      </button>
-      <button class="sidebar-item" data-icon="key-round"  data-idle-color="#c3c9e6" data-active-color="#f2ffff" onclick="openCredentialsModal(); closeSidebar();">
-        <span class="sidebar-item-text">Credentials</span>
-      </button>
-      <button class="sidebar-item" data-icon="log-out"    data-idle-color="#ef4444" data-active-color="#ef4444" onclick="logout()">
-        <span class="sidebar-item-text">Logout</span>
-      </button>
+      <div class="snav-tools">
+          <button class="snav-tool" onclick="openSettingsModal(); closeSidebar();" title="Settings"><i data-lucide="settings"></i><span>Settings</span></button>
+          <button class="snav-tool" onclick="openCredentialsModal(); closeSidebar();" title="Credentials"><i data-lucide="key-round"></i><span>Login</span></button>
+          <button class="snav-tool logout" onclick="logout()" title="Log Out"><i data-lucide="log-out"></i><span>Log Out</span></button>
+      </div>
     </div>
   </div>
 </div>

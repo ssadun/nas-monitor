@@ -72,6 +72,19 @@ function renderSummary() {
   el('s-nw-out').textContent = '↑ ' + txKBs.toFixed(2) + ' KB/s';
   drawSummaryNwSparkline();
 
+  // Sidebar live figures (same data as the strip above)
+  const live = el('snav-live-text');
+  if (live) live.textContent = 'Live · ' + (allData.refreshIntervalSeconds ?? 3) + 's';
+  const snav = (id, text, pct) => {
+    const v = el('snav-' + id), b = el('snav-' + id + '-bar');
+    if (v) v.textContent = text;
+    if (b) b.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+  };
+  snav('containers', `${running}/${containers.length}`, containers.length ? running / containers.length * 100 : 0);
+  snav('processes', avgCpu + '%', cpuPct);
+  snav('disk', s.diskTotal > 0 ? (s.diskUsed / s.diskTotal * 100).toFixed(0) + '%' : '–', s.diskTotal > 0 ? s.diskUsed / s.diskTotal * 100 : 0);
+  snav('network', '↓ ' + (rxKBs >= 1024 ? (rxKBs / 1024).toFixed(1) + ' MB/s' : rxKBs.toFixed(0) + ' KB/s'), rxKBs / Math.max(1, ...summaryNwRx) * 100);
+
   // Container count + compose breakdown
   el('container-count-total').textContent = containers.length + ' containers';
   el('container-count-compose').textContent = composeDefined > 0
