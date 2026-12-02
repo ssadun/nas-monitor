@@ -2136,7 +2136,7 @@
   #loading .icon { line-height: 1; animation: float 2s ease-in-out infinite; }
   #loading .icon svg { color: var(--accent); }
   @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-  #loading p { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+  #loading p { color: #828695; font-family: var(--mono); font-size: 13px; }
 
   /* ─── Toolbar row above table ───────────────────────────── */
   .toolbar, .container-toolbar {
@@ -3581,3 +3581,53 @@
       width: 22px; height: 22px; stroke-width: 1.75;
     }
   }
+
+  /* Containers toolbar: same glass recipe as the metric cards */
+  .container-toolbar {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .container-toolbar { background: var(--bg2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Metric strip: the glass sits on the strip itself; the cards go clear and are split by hairlines */
+  .metrics-strip {
+    background: rgba(28,32,48,.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-radius: var(--radius2);
+  }
+  .metrics-strip .metric-card { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .metrics-strip .metric-card + .metric-card { box-shadow: -1px 0 0 rgba(13,15,20,.6); }
+  @media (prefers-reduced-transparency: reduce) {
+    .metrics-strip { background: var(--bg3); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* The header band behind the metric strip was a solid dark fill; let the page show through the glass */
+  header { background: transparent; }
+
+  /* Desktop: the header band carries the glass (same tone as the toolbar below), the strip sits inset
+     in it with rounded corners and a soft all-around shadow, so there is no tone step around it */
+  @media (min-width: 661px) {
+    header {
+      padding: 4px 12px;
+      background: rgba(28,32,48,.55);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+    .metrics-strip {
+      /* frosted: light milky tint + blur and a soft shadow */
+      background: linear-gradient(180deg, rgba(226,232,255,.025), rgba(226,232,255,.01));
+      backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border-radius: var(--radius2);
+      box-shadow: 0 6px 24px -8px rgba(0,0,0,.45);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    header { background: var(--bg2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  /* Dashboard taller than the window: it scrolls on its own */
+  #tab-overview { overflow-y: auto; }

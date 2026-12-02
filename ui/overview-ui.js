@@ -48,7 +48,7 @@ function computeAttention() {
       list.push({
         icon: 'hard-drive', title: `Disk at ${Math.round(pct)}%`,
         sub: `${fmtBytesSp(s.diskTotal - s.diskUsed)} free` + (d != null ? ` · about ${d} days at the current pace` : ''),
-        label: 'Open Disk', action: "switchTab('disk')",
+        label: 'Open Disk', btnIcon: 'database', action: "switchTab('disk')",
       });
     }
   }
@@ -68,7 +68,7 @@ function computeAttention() {
     list.push({
       icon: 'arrow-up-circle', title: `${names.length} image update${names.length > 1 ? 's' : ''} available`,
       sub: names.slice(0, 4).join(', ') + (names.length > 4 ? ` +${names.length - 4}` : '') + ` · checked ${ovAgo(upd.at)}`,
-      label: 'Review', action: 'openImageUpdatesModal()',
+      label: 'Review', btnIcon: 'arrow-up-circle', action: 'openImageUpdatesModal()',
     });
   }
   const stopped = containers.filter((c) => ['exited', 'dead', 'created'].includes(String(c.state || '').toLowerCase())
@@ -126,28 +126,36 @@ function ovStripHtml() {
   ].join('');
 }
 
+// 14-day line for a series of {t, pct}; state colors the line (ok / warn / crit) from the current value.
+function ovTrendSvg(pts, nowPct) {
+  if (!pts || pts.length < 2) return '<div class="ov-empty">Collecting data · one sample per hour</div>';
+  const lo = Math.min(...pts.map((p) => p.pct)) - 1, hi = Math.max(...pts.map((p) => p.pct)) + 1;
+  const t0 = pts[0].t, span = pts[pts.length - 1].t - t0 || 1;
+  const xy = pts.map((p) => `${((p.t - t0) / span * 300).toFixed(1)},${(60 - (p.pct - lo) / (hi - lo) * 56).toFixed(1)}`);
+  return `<svg class="ov-trend ${usageState(nowPct)}" viewBox="0 0 300 64" preserveAspectRatio="none"><polygon class="area" points="0,64 ${xy.join(' ')} 300,64"/><polyline class="line" points="${xy.join(' ')}"/></svg>`;
+}
+
 function ovTilesHtml() {
   const s = allData.summary || {};
   const diskPct = s.diskTotal ? s.diskUsed / s.diskTotal * 100 : 0;
   const disk = overviewData && overviewData.disk;
-  const pts = disk ? disk.points : [];
-  let trend;
-  if (pts.length >= 2) {
-    const lo = Math.min(...pts.map((p) => p.pct)) - 1, hi = Math.max(...pts.map((p) => p.pct)) + 1;
-    const t0 = pts[0].t, span = pts[pts.length - 1].t - t0 || 1;
-    const xy = pts.map((p) => `${((p.t - t0) / span * 300).toFixed(1)},${(60 - (p.pct - lo) / (hi - lo) * 56).toFixed(1)}`);
-    trend = `<svg class="ov-trend ${usageState(diskPct)}" viewBox="0 0 300 64" preserveAspectRatio="none"><polygon class="area" points="0,64 ${xy.join(' ')} 300,64"/><polyline class="line" points="${xy.join(' ')}"/></svg>`;
-  } else {
-    trend = '<div class="ov-empty">Collecting data · one sample per hour</div>';
-  }
+  const trend = ovTrendSvg(disk && disk.points, diskPct);
+  const cpuNow = (allData.containers || []).map((c) => parseFloat(c.cpu) || 0);
+  const cpuPct = cpuNow.length ? cpuNow.reduce((a, b) => a + b, 0) / cpuNow.length : 0;
+  const memPct = s.memTotal ? s.memUsed / s.memTotal * 100 : 0;
+  const cpuH = overviewData && overviewData.cpu, memH = overviewData && overviewData.mem;
+  const avgPeak = (h) => (h && h.avg != null ? `avg ${h.avg}% · peak ${Math.round(h.peak)}%` : '');
   const change = disk && disk.changeWeekPt != null ? `${disk.changeWeekPt > 0 ? '+' : ''}${disk.changeWeekPt} pt this week` : '';
   const acts = (overviewData && overviewData.activity) || [];
   const list = acts.length
     ? acts.map((a) => `<div class="ov-it"><i data-lucide="${esc(a.icon || 'circle')}"></i>${esc(a.text)}<span>${ovAgo(a.at)}</span></div>`).join('')
     : '<div class="ov-empty">No recent activity</div>';
-  return `<div class="ov-card ov-tile"><div class="ov-lbl"><i data-lucide="hard-drive"></i>Disk · Last 14 Days</div>
-      <div class="ov-big"><span>${s.diskTotal ? Math.round(diskPct) + '%' : '–'}</span><small>${change}</small></div>${trend}</div>
-    <div class="ov-card ov-tile"><div class="ov-lbl">Recent Activity</div><div class="ov-list">${list}</div></div>`;
+  const tile = (icon, title, big, small, svg) => `<div class="ov-card ov-tile"><div class="ov-lbl"><i data-lucide="${icon}"></i>${title}</div>
+      <div class="ov-big"><span>${big}</span><small>${small}</small></div>${svg}</div>`;
+  return tile('hard-drive', 'Disk · Last 14 Days', s.diskTotal ? Math.round(diskPct) + '%' : '–', change, trend)
+    + tile('cpu', 'CPU · Last 14 Days', cpuNow.length ? cpuPct.toFixed(1) + '%' : '–', avgPeak(cpuH), ovTrendSvg(cpuH && cpuH.points, cpuPct))
+    + tile('memory-stick', 'Memory · Last 14 Days', s.memTotal ? Math.round(memPct) + '%' : '–', avgPeak(memH), ovTrendSvg(memH && memH.points, memPct))
+    + `<div class="ov-card ov-tile"><div class="ov-lbl">Recent Activity</div><div class="ov-list">${list}</div></div>`;
 }
 
 function ovAttentionHtml() {
@@ -157,7 +165,7 @@ function ovAttentionHtml() {
   }
   return `<div class="ov-card"><div class="ov-lbl"><span class="ov-badge"><i data-lucide="bell"></i>Needs attention · ${items.length}</span></div>
     <div class="ov-att">${items.map((a) => `<div class="ov-att-row"><div class="ov-ic"><i data-lucide="${a.icon}"></i></div>
-      <div class="ov-tx">${esc(a.title)}<small>${esc(a.sub)}</small></div><button class="folder-nav-btn" onclick="${a.action}">${esc(a.label)}</button></div>`).join('')}</div></div>`;
+      <div class="ov-tx">${esc(a.title)}<small>${esc(a.sub)}</small></div><button class="action-modal-btn ok" style="padding:5px 12px;font-size:12px;" onclick="${a.action}">${a.btnIcon ? `<i data-lucide="${a.btnIcon}" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>` : ''}${esc(a.label)}</button></div>`).join('')}</div></div>`;
 }
 
 // Re-render a zone only when its markup changed, so hover states and scroll survive the 3 s refresh.

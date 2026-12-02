@@ -66,8 +66,10 @@ function renderSummary() {
   const txKBs = s.netOutKBs || 0;
   summaryNwRx.push(rxKBs); if (summaryNwRx.length > SUMMARY_NW_LEN) summaryNwRx.shift();
   summaryNwTx.push(txKBs); if (summaryNwTx.length > SUMMARY_NW_LEN) summaryNwTx.shift();
-  el('s-nw-in').textContent  = '↓ ' + rxKBs.toFixed(2) + ' KB/s';
-  el('s-nw-out').textContent = '↑ ' + txKBs.toFixed(2) + ' KB/s';
+  // Short rates so the line fits the card: MB/s from 1024, no decimals from 100, one below
+  const fmtRate = (k) => k >= 1024 ? (k / 1024).toFixed(1) + ' MB/s' : k.toFixed(k >= 100 ? 0 : 1) + ' KB/s';
+  el('s-nw-in').textContent  = '↓ ' + fmtRate(rxKBs);
+  el('s-nw-out').textContent = '↑ ' + fmtRate(txKBs);
   drawSummaryNwSparkline();
 
   // Sidebar live figures (same data as the strip above)

@@ -105,7 +105,8 @@ async function refreshCache() {
       sysInfo.collectSystemSummary(),
     ]);
     cache = { processes, containers, summary, lastUpdate: Date.now() };
-    metricsHistory.record(summary);
+    const cpus = containers.map((c) => parseFloat(c.cpu) || 0);
+    metricsHistory.record(summary, Date.now(), cpus.length ? cpus.reduce((a, b) => a + b, 0) / cpus.length : 0);
   } catch (e) {
     logError('Cache refresh failed', { error: e.message });
   } finally {

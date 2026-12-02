@@ -1,4 +1,5 @@
-// Hourly disk-usage samples (kept 30 days) for the Overview trend and the "days until full" estimate.
+// Hourly samples (kept 30 days): disk usage plus hour-averaged CPU and memory %, for the Dashboard trends
+// and the "days until full" estimate.
 const fs = require('fs');
 const path = require('path');
 
@@ -13,12 +14,18 @@ try {
   if (Array.isArray(raw)) samples = raw;
 } catch { /* first run */ }
 
-// Called on every cache refresh; only stores one sample per hour.
-function record(summary, now = Date.now()) {
+// Called on every cache refresh. cpu is the avg container CPU %; it and memory % are averaged over the
+// hour and stored with the hourly disk sample.
+let acc = { n: 0, cpu: 0, mem: 0 };
+function record(summary, now = Date.now(), cpu = null) {
   if (!summary || !(summary.diskTotal > 0)) return false;
+  if (summary.memTotal > 0) { acc.n++; acc.cpu += cpu || 0; acc.mem += summary.memUsed / summary.memTotal * 100; }
   const last = samples[samples.length - 1];
   if (last && now - last.t < SAMPLE_MS) return false;
-  samples.push({ t: now, used: summary.diskUsed, total: summary.diskTotal });
+  const sample = { t: now, used: summary.diskUsed, total: summary.diskTotal };
+  if (acc.n) { sample.cpu = +(acc.cpu / acc.n).toFixed(1); sample.mem = +(acc.mem / acc.n).toFixed(1); }
+  acc = { n: 0, cpu: 0, mem: 0 };
+  samples.push(sample);
   samples = samples.filter((s) => now - s.t <= KEEP_MS);
   try { fs.writeFileSync(FILE, JSON.stringify(samples)); } catch { /* keep in memory */ }
   return true;
@@ -51,4 +58,11 @@ function diskTrend(now = Date.now()) {
   return { points, changeWeekPt, daysUntilFull: daysUntilFull(samples, now) };
 }
 
-module.exports = { record, diskTrend, daysUntilFull };
+// Last 14 days of an hour-averaged series ('cpu' | 'mem'); old samples without it are skipped.
+function seriesTrend(key, now = Date.now()) {
+  const points = samples.filter((s) => now - s.t <= 14 * DAY_MS && typeof s[key] === 'number').map((s) => ({ t: s.t, pct: s[key] }));
+  const vals = points.map((p) => p.pct);
+  return { points, avg: vals.length ? +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : null, peak: vals.length ? Math.max(...vals) : null };
+}
+
+module.exports = { record, diskTrend, seriesTrend, daysUntilFull };

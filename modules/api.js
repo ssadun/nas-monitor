@@ -285,6 +285,8 @@ function handleOverview(req, res) {
     lastCheckAt: state.lastRun || null,
     prune,
     disk: _metricsHistory ? _metricsHistory.diskTrend() : { points: [], changeWeekPt: null, daysUntilFull: null },
+    cpu: _metricsHistory ? _metricsHistory.seriesTrend('cpu') : { points: [], avg: null, peak: null },
+    mem: _metricsHistory ? _metricsHistory.seriesTrend('mem') : { points: [], avg: null, peak: null },
     activity: events.slice(0, 5),
   });
 }

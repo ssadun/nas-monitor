@@ -562,9 +562,9 @@ if ('serviceWorker' in navigator) {
       <div class="ov-head">
         <b>Dashboard</b>
         <span class="ov-actions">
-          <button class="folder-nav-btn" onclick="openImageUpdatesModal()">Check Updates</button>
-          <button class="folder-nav-btn" onclick="openPruneModal()">Prune</button>
-          <button class="folder-nav-btn" onclick="openNewComposeModal()">New Compose</button>
+          <button class="action-modal-btn lavender" style="padding:5px 12px;font-size:12px;" onclick="openImageUpdatesModal()"><i data-lucide="refresh-cw" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>Check Updates</button>
+          <button class="action-modal-btn cancel" style="padding:5px 12px;font-size:12px;" onclick="openPruneModal()"><i data-lucide="archive-x" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>Prune</button>
+          <button class="action-modal-btn ok" style="padding:5px 12px;font-size:12px;" onclick="openNewComposeModal()"><i data-lucide="file-plus" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px;"></i>New Compose</button>
           <span class="ov-live"><i></i><span id="ov-updated">Live</span></span>
         </span>
       </div>
