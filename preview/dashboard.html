@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAS Monitor — Metric Strip + Overview</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --bg:#0d0f14; --text:#e2e8ff; --idle:#c3c9e6; --muted:#737b9f; --track:rgba(226,232,255,.08); --line:rgba(226,232,255,.07);
+          --green:#22c55e; --yellow:#f0a90e; --orange:#f0a90e; --red:#ef4444; --accent:#4f8ef7; --lav:#8b5cf6; --glass:rgba(28,32,48,.55); --faint:rgba(226,232,255,.06); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:40px; background:var(--bg); color:var(--text); font:14px/1.45 Inter,system-ui,sans-serif; min-height:100vh;
+    background-image:radial-gradient(800px 500px at 85% 0%, rgba(79,142,247,.10), transparent 70%), radial-gradient(600px 500px at 0% 100%, rgba(124,58,237,.08), transparent 70%); }
+  h1 { font-size:20px; font-weight:600; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 32px; max-width:800px; }
+  h2 { font-size:15px; font-weight:600; margin:0 0 4px; }
+  .why { color:var(--muted); font-size:13px; margin:0 0 14px; max-width:780px; }
+  .frame { max-width:1100px; margin-bottom:56px; padding:20px; border-radius:18px; background:rgba(13,15,20,.5); }
+  svg.lucide { width:16px; height:16px; stroke-width:1.75; flex-shrink:0; }
+  .card { background:var(--glass); backdrop-filter:blur(24px) saturate(180%); border-radius:14px; padding:18px 20px; }
+  .lbl { font-size:12px; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .mono { font-family:ui-monospace,'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+  .muted { color:var(--muted); } .b{color:var(--accent)} .y{color:var(--yellow)} .o{color:var(--orange)} .r{color:var(--red)} .g{color:var(--green)} .l{color:var(--lav)}
+  .btn { font:inherit; font-size:13px; color:var(--idle); background:var(--faint); border:none; border-radius:8px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .live i { width:6px; height:6px; border-radius:50%; background:var(--green); }
+  .head { display:flex; align-items:baseline; justify-content:space-between; margin:20px 0 14px; }
+  .head b { font-size:18px; font-weight:600; letter-spacing:-.2px; }
+
+  /* ── metric strip (B style: ring + value + "of X") ── */
+  .strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .m { padding:18px 22px; min-width:0; }
+  .m.wide { grid-column:1 / -1; }
+  .m .row { display:flex; align-items:center; gap:16px; }
+  .m .v { font-size:26px; font-weight:600; letter-spacing:-.4px; line-height:1.1; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .m .s { font-size:12px; color:var(--muted); margin-top:4px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .ring { position:relative; width:64px; height:64px; flex-shrink:0; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); display:block; }
+  .ring .p { position:absolute; inset:0; display:grid; place-items:center; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
+  .spark { width:100%; height:56px; display:block; }
+  .m.wide .net { display:flex; align-items:center; gap:28px; }
+  .m.wide .net > div:first-child { flex:1; min-width:0; }
+  @media (max-width:900px){ .strip{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:560px){ .strip{grid-template-columns:1fr} body{padding:20px} }
+
+  /* ── overview ── */
+  .badge-r { display:inline-flex; align-items:center; gap:8px; padding:5px 12px; border-radius:8px; color:var(--red); background:rgba(239,68,68,.12); box-shadow:inset 0 0 0 1px rgba(239,68,68,.28); }
+  .att { display:flex; flex-direction:column; }
+  .att .r1 { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
+  .att .r1:first-child { border-top:none; }
+  .att .ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--faint); color:var(--idle); }
+  .att .tx { flex:1; min-width:0; } .att .tx small { display:block; color:var(--muted); font-size:12px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+  .st .v { font-size:22px; font-weight:600; letter-spacing:-.3px; margin:4px 0 2px; }
+  .st .s { font-size:12px; color:var(--muted); }
+  .bento { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .c-a{grid-column:span 4} .c-b{grid-column:span 2} .c-c{grid-column:span 3} .c-d{grid-column:span 3}
+  .big { font-size:40px; font-weight:600; letter-spacing:-1px; line-height:1; }
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .list .it { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--idle); }
+  .list .it span:last-child { margin-left:auto; color:var(--muted); font-size:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .trend { width:100%; height:64px; display:block; }
+  @media (max-width:760px){ .stats{grid-template-columns:repeat(2,1fr)} .bento{grid-template-columns:1fr} .c-a,.c-b,.c-c,.c-d{grid-column:auto} }
+</style>
+</head>
+<body>
+<h1>Metric Strip + Overview</h1>
+<p class="lead">The strip is redrawn in the ring style (metrics option B), three cards per row with room to breathe: every tracked component is a card, rings where a percentage means something, off-white values, colored by state: Containers blue, Processes green, and CPU / Mem / Disk green 0–50%, yellow 50–80%, red 80–100%. Below it, the new Overview, first as <b>A (Attention First)</b>, then as <b>B (Bento Tiles)</b>, on a single page with one strip.</p>
+
+<template id="strip">
+  <div class="strip">
+    <div class="card m"><div class="lbl"><i data-lucide="activity"></i>Containers</div><div class="row">{{ring:92:#4f8ef7}}<div><div class="v b">33<span class="muted" style="font-size:18px;font-weight:400"> / 36</span></div><div class="s">3 stopped or paused</div></div></div></div>
+    <div class="card m"><div class="lbl"><i data-lucide="cpu"></i>Processes</div><div class="v g">931</div><div class="s">2 active</div></div>
+    <div class="card m"><div class="lbl"><i data-lucide="gauge"></i>Avg CPU</div><div class="row">{{ring:0.3:#22c55e}}<div><div class="v g">0.3 %</div><div class="s">load 1.81 1.67 1.48</div></div></div></div>
+    <div class="card m"><div class="lbl"><i data-lucide="memory-stick"></i>System Mem</div><div class="row">{{ring:43:#22c55e}}<div><div class="v g">13.5 GB</div><div class="s">of 31.3 GB</div></div></div></div>
+    <div class="card m"><div class="lbl"><i data-lucide="hard-drive"></i>Disk Usage</div><div class="row">{{ring:74:#f0a90e}}<div><div class="v y">2.6 TB</div><div class="s">of 3.6 TB</div></div></div></div>
+    <div class="card m"><div class="lbl"><i data-lucide="clock"></i>Uptime</div><div class="v g">15h 3m</div><div class="s">next shutdown 02:00</div></div>
+    <div class="card m wide"><div class="lbl"><i data-lucide="network"></i>Network</div>
+      <div class="net"><div><div class="v"><span class="g">↓ 243 KB/s</span> <span class="muted" style="font-size:18px;font-weight:400">·</span> <span class="l">↑ 359 KB/s</span></div><div class="s">eth0 · last 60 s</div></div>
+      <svg class="spark" style="max-width:520px" viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 28 L12 26 L24 29 L36 20 L48 24 L60 12 L72 22 L84 18 L96 25 L108 21 L120 24" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 31 L12 30 L24 31 L36 27 L48 29 L60 22 L72 28 L84 26 L96 30 L108 27 L120 29" fill="none" stroke="#8b5cf6" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>
+  </div>
+</template>
+
+<!-- ================= A ================= -->
+<h2>Overview — Everything On One Page</h2>
+<p class="why">Overview row on top, then the strip, then the tiles for disk trend and recent activity, then Needs Attention. B's status tile is gone because the attention list already says the same; B's quick actions moved into the page header. Orange is now a muted amber.</p>
+<div class="frame">
+  <div class="head" style="margin-top:0">
+    <b>Overview</b>
+    <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn">Check Updates</button><button class="btn">Prune</button><button class="btn">New Compose</button>
+      <span class="live" style="margin-left:8px"><i></i>Updated 11:03 · 3s</span>
+    </span>
+  </div>
+
+  <div data-strip></div>
+
+  <div class="bento" style="margin:12px 0">
+    <div class="card c-c"><div class="lbl"><i data-lucide="hard-drive"></i>Disk · 20 snapshots</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><div class="big" style="font-size:30px">74%</div><span class="muted mono" style="font-size:12px">+0.6 pt this week</span></div>
+      <svg class="trend" viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M0 52 L30 51 L60 49 L90 49 L120 46 L150 45 L180 40 L210 38 L240 33 L270 29 L300 24" fill="none" stroke="#f0a90e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 52 L30 51 L60 49 L90 49 L120 46 L150 45 L180 40 L210 38 L240 33 L270 29 L300 24 L300 64 L0 64 Z" fill="rgba(240,169,14,.08)"/></svg>
+    </div>
+    <div class="card c-d"><div class="lbl">Recent Activity</div>
+      <div class="list">
+        <div class="it"><i data-lucide="archive-x"></i>Prune finished<span>6 days ago</span></div>
+        <div class="it"><i data-lucide="arrow-up-circle"></i>Update check · 3 found<span>09:00</span></div>
+        <div class="it"><i data-lucide="rotate-cw"></i>homepage restarted<span>08:10</span></div>
+        <div class="it"><i data-lucide="power"></i>NAS booted<span>08:00</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl"><span class="badge-r"><i data-lucide="bell"></i>Needs attention · 3</span></div>
+    <div class="att">
+      <div class="r1"><div class="ic"><i data-lucide="hard-drive"></i></div><div class="tx">Disk at 74%<small class="mono">1.0 TB free · about 41 days at the current pace</small></div><button class="btn">Open Disk</button></div>
+      <div class="r1"><div class="ic"><i data-lucide="arrow-up-circle"></i></div><div class="tx">3 image updates available<small class="mono">plex, sonarr, jellyfin · checked 09:00</small></div><button class="btn">Review</button></div>
+      <div class="r1"><div class="ic"><i data-lucide="circle-pause"></i></div><div class="tx">2 containers stopped<small class="mono">claude-devtools, claude-playwright</small></div><button class="btn">Start</button></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Ring: 64px, r=26. {{ring:percent:color}}
+  const C = 2 * Math.PI * 26;
+  const ring = (pct, col) => `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(226,232,255,.08)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct / 100).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="p" style="color:${col}">${Math.round(pct)}%</div></div>`;
+  const html = document.getElementById('strip').innerHTML.replace(/\{\{ring:([\d.]+):(#[0-9a-f]+)\}\}/gi, (_, p, c) => ring(parseFloat(p), c));
+  document.querySelectorAll('[data-strip]').forEach(n => n.innerHTML = html);
+  lucide.createIcons();
+</script>
+</body>
+</html>

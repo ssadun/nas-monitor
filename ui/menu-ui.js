@@ -2,7 +2,7 @@
 // menu.js — Sidebar and tab navigation logic for NAS Monitor
 // ═══════════════════════════════════════════════════════════════════════════
 
-const SIDEBAR_TAB_NAMES = ['containers', 'processes', 'disk', 'network', 'categories', 'settings'];
+const SIDEBAR_TAB_NAMES = ['overview', 'containers', 'processes', 'disk', 'network', 'categories', 'settings'];
 
 (function initSidebar() {
   document.querySelectorAll('.sidebar-item').forEach(b => {
@@ -21,6 +21,7 @@ const SIDEBAR_TAB_NAMES = ['containers', 'processes', 'disk', 'network', 'catego
     }
     if (b.dataset.tab) b.classList.toggle('active', b.dataset.tab === currentTab);
   });
+  document.body.dataset.tab = currentTab;
   document.querySelectorAll('.tab-panel').forEach(panel => {
     panel.classList.toggle('active', panel.id === 'tab-' + currentTab);
   });
@@ -66,6 +67,7 @@ function logout() {
 
 function switchTab(name) {
   currentTab = name;
+  document.body.dataset.tab = name;
   sessionStorage.setItem('nas-monitor-tab', name);
   document.querySelectorAll('.sidebar-item[data-tab]').forEach((button) => {
     button.classList.toggle('active', button.dataset.tab === name);
@@ -207,3 +209,30 @@ window.addEventListener('DOMContentLoaded', initSidebarResize);
     sync();
   });
 })();
+
+// Double-click on the sidebar's empty space expands / collapses it (buttons keep their own click).
+(function sidebarDoubleClick() {
+  const sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+  sidebar.addEventListener('dblclick', (e) => {
+    if (window.matchMedia('(max-width: 660px)').matches) return;
+    if (e.target.closest('button, a, input, .sidebar-resize-handle')) return;
+    toggleSidebar();
+  });
+})();
+
+// Clicking the menu item of the tab you are already on expands / collapses the sidebar
+// (desktop only; on a phone it just closes the drawer like any other tab click).
+function sidebarItemClick(name) {
+  if (name === currentTab && !window.matchMedia('(max-width: 660px)').matches) { toggleSidebar(); return; }
+  switchTabFromSidebar(name);
+}
+
+// A click outside the expanded sidebar collapses it (desktop; on a phone the drawer has its own backdrop).
+// Clicks inside dialogs don't count, so working in a dialog opened from the menu leaves it alone.
+document.addEventListener('click', (e) => {
+  if (!document.body.classList.contains('sidebar-expanded')) return;
+  if (window.matchMedia('(max-width: 660px)').matches) return;
+  if (e.target.closest('#sidebar, [class*="modal"], [class*="backdrop"]')) return;
+  closeSidebar();
+});

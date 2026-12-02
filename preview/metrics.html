@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAS Monitor — Memory and Disk Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0f14; --text:#e2e8ff; --idle:#c3c9e6; --muted:#737b9f; --track:rgba(226,232,255,.08);
+          --green:#22c55e; --orange:#f97316; --red:#ef4444; --yellow:#eab308; --accent:#4f8ef7; --glass:rgba(28,32,48,.55); }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px; background:var(--bg); color:var(--text); font:14px/1.4 Inter,system-ui,sans-serif; min-height:100vh;
+    background-image: radial-gradient(700px 500px at 85% 0%, rgba(79,142,247,.10), transparent 70%); }
+  h1 { font-size:20px; font-weight:600; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 32px; max-width:760px; }
+  h2 { font-size:15px; font-weight:600; margin:32px 0 4px; }
+  .why { color:var(--muted); font-size:13px; margin:0 0 14px; max-width:720px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; }
+  .card { display:flex; align-items:center; gap:16px; min-width:300px; padding:18px 22px; border-radius:14px;
+          background:var(--glass); backdrop-filter:blur(24px) saturate(180%); }
+  .lbl { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-bottom:6px; }
+  .val { font-size:26px; font-weight:600; letter-spacing:-.4px; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .sub { font-size:12px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .g { color:var(--green); } .o { color:var(--orange); } .r { color:var(--red); } .y { color:var(--yellow); }
+  .ring { position:relative; width:64px; height:64px; flex-shrink:0; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .c { position:absolute; inset:0; display:grid; place-items:center; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
+  .tag { font-size:11px; color:var(--muted); margin:10px 0 6px; }
+  /* A: today's look, crisp */
+  .pie { width:64px; height:64px; flex-shrink:0; }
+  /* C: bar */
+  .bar { height:4px; border-radius:2px; background:var(--track); margin-top:10px; overflow:hidden; }
+  .bar i { display:block; height:100%; border-radius:2px; }
+</style>
+</head>
+<body>
+<h1>Memory and Disk Cards</h1>
+<p class="lead">Same two cards, three treatments. Everything is vector (SVG), so edges stay sharp on any screen. Units are written one way ("13.4 GB", with a space) and numbers use fixed-width digits so they don't jiggle on refresh.</p>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-mem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7V4M10 7V4M14 7V4M18 7V4M6 17v3M10 17v3M14 17v3M18 17v3"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 17h.01M3 13l2.5-8h13L21 13"/></symbol>
+</defs></svg>
+
+<h2>A · Crisp Pie (Same Design, Sharper)</h2>
+<p class="why">Only the rendering is fixed. The bright green and orange values stay as they are today.</p>
+<div class="row">
+  <div class="card">
+    <svg class="pie" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(42,47,74,.8)"/><path d="M32 32 L32 2 A30 30 0 0 1 45.2 59 Z" fill="#22c55e"/></svg>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-mem"/></svg>System Mem</div><div class="val g">13.4 GB</div><div class="sub">31.3 GB · 42.8%</div></div>
+  </div>
+  <div class="card">
+    <svg class="pie" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(42,47,74,.8)"/><path d="M32 32 L32 2 A30 30 0 1 1 2.1 34.6 Z" fill="#f97316"/></svg>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-disk"/></svg>Disk Usage</div><div class="val o">2.6 TB</div><div class="sub">3.6 TB · 73.6%</div></div>
+  </div>
+</div>
+
+<h2>B · Donut With Percent Inside</h2>
+<p class="why">Thin ring, percentage in the middle, so the line below only needs the total. Value is off-white; color lives in the ring alone.</p>
+<div class="row">
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-dasharray="69.9 163.4"/></svg><div class="c">43%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-mem"/></svg>System Mem</div><div class="val">13.4 GB</div><div class="sub">of 31.3 GB</div></div>
+  </div>
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-dasharray="120.2 163.4"/></svg><div class="c">74%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-disk"/></svg>Disk Usage</div><div class="val">2.6 TB</div><div class="sub">of 3.6 TB</div></div>
+  </div>
+</div>
+
+<h2>C · Donut, Color Only When It Matters</h2>
+<p class="why">Same as B, but the ring is quiet (off-white) while things are fine. It turns orange at 70% and red at 90%, and the value turns with it. The three states are shown below.</p>
+<div class="tag">Normal · under 70%</div>
+<div class="row">
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#c3c9e6" stroke-width="7" stroke-linecap="round" stroke-dasharray="69.9 163.4"/></svg><div class="c">43%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-mem"/></svg>System Mem</div><div class="val">13.4 GB</div><div class="sub">of 31.3 GB</div></div>
+  </div>
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#c3c9e6" stroke-width="7" stroke-linecap="round" stroke-dasharray="92 163.4"/></svg><div class="c">56%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-disk"/></svg>Disk Usage</div><div class="val">2.0 TB</div><div class="sub">of 3.6 TB</div></div>
+  </div>
+</div>
+<div class="tag">Warning · 70% and over</div>
+<div class="row">
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-dasharray="120.2 163.4"/></svg><div class="c o">74%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-disk"/></svg>Disk Usage</div><div class="val o">2.6 TB</div><div class="sub">of 3.6 TB · 1.0 TB free</div></div>
+  </div>
+</div>
+<div class="tag">Critical · 90% and over</div>
+<div class="row">
+  <div class="card">
+    <div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--track)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round" stroke-dasharray="150 163.4"/></svg><div class="c r">92%</div></div>
+    <div><div class="lbl"><svg width="14" height="14"><use href="#i-mem"/></svg>System Mem</div><div class="val r">28.8 GB</div><div class="sub">of 31.3 GB</div></div>
+  </div>
+</div>
+
+<h2>D · No Chart, Just a Bar</h2>
+<p class="why">Drops the graphic. A thin bar under the numbers, like the sidebar bars, so cards are shorter and the strip gets more room on small screens.</p>
+<div class="row">
+  <div class="card" style="display:block;min-width:300px">
+    <div class="lbl"><svg width="14" height="14"><use href="#i-mem"/></svg>System Mem</div>
+    <div style="display:flex;align-items:baseline;gap:10px"><div class="val">13.4 GB</div><div class="sub" style="margin:0">of 31.3 GB · 43%</div></div>
+    <div class="bar"><i style="width:43%;background:#c3c9e6"></i></div>
+  </div>
+  <div class="card" style="display:block;min-width:300px">
+    <div class="lbl"><svg width="14" height="14"><use href="#i-disk"/></svg>Disk Usage</div>
+    <div style="display:flex;align-items:baseline;gap:10px"><div class="val o">2.6 TB</div><div class="sub" style="margin:0">of 3.6 TB · 74%</div></div>
+    <div class="bar"><i style="width:74%;background:#f97316"></i></div>
+  </div>
+</div>
+</body>
+</html>

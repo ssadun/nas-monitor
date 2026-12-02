@@ -58,19 +58,34 @@ function appendLog(lines) {
 
 // ─── Scan state persistence (survives process restarts) ──────────────────────
 
-function readLastRun() {
-  try {
-    const raw = JSON.parse(fs.readFileSync(UPDATE_STATE_FILE, 'utf8'));
-    return typeof raw.lastRun === 'number' ? raw.lastRun : 0;
-  } catch { return 0; }
+function readState() {
+  try { return JSON.parse(fs.readFileSync(UPDATE_STATE_FILE, 'utf8')) || {}; } catch { return {}; }
 }
 
-function writeLastRun(ts) {
+function writeState(patch) {
   try {
-    fs.writeFileSync(UPDATE_STATE_FILE, JSON.stringify({ lastRun: ts }, null, 2), 'utf8');
+    fs.writeFileSync(UPDATE_STATE_FILE, JSON.stringify({ ...readState(), ...patch }, null, 2), 'utf8');
   } catch (e) {
     logError('Failed to write image-update state', { error: e.message });
   }
+}
+
+function readLastRun() {
+  const raw = readState();
+  return typeof raw.lastRun === 'number' ? raw.lastRun : 0;
+}
+
+function writeLastRun(ts) { writeState({ lastRun: ts }); }
+
+// Remember the last scan so the Overview can list pending updates. A scan that checked nothing
+// (Docker not ready) says nothing about updates, so it never replaces the previous result.
+function recordScan(results) {
+  if (!Array.isArray(results) || !results.length) return;
+  writeState({ lastScan: {
+    at: Date.now(),
+    checked: results.length,
+    updates: results.filter((r) => r.updateAvailable).map((r) => ({ image: r.image, containers: r.containers || [] })),
+  } });
 }
 
 // ─── Registry helpers ────────────────────────────────────────────────────────
@@ -434,6 +449,7 @@ function scheduleImageUpdateCheck() {
     writeLastRun(Date.now());
     try {
       const results = await scanUpdates();
+      recordScan(results);
       const updates = results.filter(r => r.updateAvailable);
       const errored = results.filter(r => r.error);
       if (errored.length) {
@@ -481,6 +497,8 @@ module.exports = {
   pullImage,
   scheduleImageUpdateCheck,
   parseImageRef,
+  readState,
+  recordScan,
   UPDATE_LOG_FILE,
   appendLog,
 };

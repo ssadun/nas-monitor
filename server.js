@@ -18,6 +18,7 @@ const sysInfo = require('./modules/process.js');
 const logger = require('./modules/logger.js');
 const prune        = require('./modules/prune.js');
 const imageUpdates = require('./modules/image-updates.js');
+const metricsHistory = require('./modules/metrics-history.js');
 const api          = require('./modules/api.js');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
@@ -104,6 +105,7 @@ async function refreshCache() {
       sysInfo.collectSystemSummary(),
     ]);
     cache = { processes, containers, summary, lastUpdate: Date.now() };
+    metricsHistory.record(summary);
   } catch (e) {
     logError('Cache refresh failed', { error: e.message });
   } finally {
@@ -149,6 +151,7 @@ api.setDependencies({
   disk,
   prune,
   imageUpdates,
+  metricsHistory,
   auth,
   formatBytes,
   DOCKER,
@@ -246,7 +249,7 @@ const server = http.createServer(async (req, res) => {
     'render.js', 'processes-ui.js', 'disk-ui.js', 'network-ui.js', 'prune-ui.js',
     'docker-ui.js', 'compose-ui.js', 'console-ui.js',
     'credentials-ui.js', 'volumes-ui.js', 'networks-ui.js', 'image-updates-ui.js',
-    'syntax-highlight.js',
+    'syntax-highlight.js', 'overview-ui.js',
   ]);
   if (url.pathname.startsWith('/ui/')) {
     const file = url.pathname.slice(4); // strip leading '/ui/'

@@ -2,7 +2,7 @@
 
 // ─── State ────────────────────────────────────────────────────────────────────
 let allData = { processes: [], containers: [], summary: {} };
-let currentTab = sessionStorage.getItem('nas-monitor-tab') || 'containers';
+let currentTab = sessionStorage.getItem('nas-monitor-tab') || 'overview';
 let procView = 'flat';
 let procSort = { key: 'cpu', dir: -1 };
 let containerSort = { key: 'name', dir: 1 };

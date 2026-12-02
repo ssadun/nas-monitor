@@ -3446,3 +3446,138 @@
   /* Docker tool icons take their own color only when selected (Categories tab) or pressed */
   .snav-grp .snav-tool.active svg, .snav-grp .snav-tool:active svg { color: var(--item-color, #c3c9e6); }
   .snav-tool.active { color: var(--text); background: rgba(226,232,255,.06); }
+
+  /* ─── Usage rings (System Mem, Disk Usage) ─────────────────────────────────────
+     Green under 50%, yellow 50–80%, red from 80% (ok / warn / crit); blue for the Containers ring. */
+  :root { --usage-warn: #f0a90e; }
+  .metric-value.ok { color: var(--green); }
+  .metric-value.warn { color: var(--usage-warn); }
+  .metric-value.crit { color: var(--red); }
+  .metric-value { font-variant-numeric: tabular-nums; }
+  .usage-ring { position: relative; width: 36px; height: 36px; flex-shrink: 0; --ring: var(--green); }
+  .usage-ring.warn { --ring: var(--usage-warn); }
+  .usage-ring.crit { --ring: var(--red); }
+  .usage-ring.blue { --ring: var(--accent); }
+  .usage-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .usage-ring circle { fill: none; stroke-width: 5; }
+  .usage-ring .ring-track { stroke: rgba(226,232,255,.08); }
+  .usage-ring .ring-fill { stroke: var(--ring); stroke-linecap: round; transition: stroke-dasharray .4s ease, stroke .2s; }
+  .usage-ring .ring-pct {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 9px; font-weight: 500; font-variant-numeric: tabular-nums;
+    color: var(--ring);
+  }
+
+
+  /* ─── Overview tab ─────────────────────────────────────────────────────────────
+     The page carries its own large metric cards, so the compact global strip is hidden here. */
+  body[data-tab="overview"] header { display: none; }
+  .ov { padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 12px; max-width: 1280px; }
+  .ov-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .ov-head > b { font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
+  .ov-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ov-live { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .ov-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .ov-card {
+    background: rgba(28,32,48,.55); border-radius: 14px; padding: 16px 20px;
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  .ov-lbl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--muted); }
+  .ov-lbl svg { width: 16px; height: 16px; stroke-width: 1.75; }
+  .ov-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .ov-m { min-width: 0; padding: 18px 22px; }
+  .ov-m[onclick] { cursor: pointer; }
+  .ov-m.wide { grid-column: 1 / -1; }
+  .ov-row { display: flex; align-items: center; gap: 16px; }
+  .ov-row .usage-ring { width: 64px; height: 64px; }
+  .ov-row .usage-ring .ring-pct { font-size: 13px; }
+  .ov-v { font-size: 26px; font-weight: 600; letter-spacing: -.4px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ov-s { margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ov-of { font-size: 18px; font-weight: 400; color: var(--muted); }
+  .ov-v .blue, .ov-v.blue { color: var(--accent); }
+  .ov-v .ok, .ov-v.ok { color: var(--green); }
+  .ov-v .warn { color: var(--usage-warn); }
+  .ov-v .crit { color: var(--red); }
+  .ov-v .rx { color: var(--green); }
+  .ov-v .tx { color: var(--lavender); }
+  .ov-net { display: flex; align-items: center; gap: 28px; }
+  .ov-net > div:first-child { flex: 1; min-width: 0; }
+  .ov-spark { width: 100%; max-width: 520px; height: 56px; display: block; }
+  .ov-spark polyline { fill: none; stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .ov-spark .rx { stroke: var(--green); }
+  .ov-spark .tx { stroke: var(--lavender); }
+  .ov-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ov-tile { min-width: 0; }
+  .ov-big { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .ov-big span { font-size: 30px; font-weight: 600; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+  .ov-big small { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .ov-trend { display: block; width: 100%; height: 64px; --ring: var(--green); }
+  .ov-trend.warn { --ring: var(--usage-warn); }
+  .ov-trend.crit { --ring: var(--red); }
+  .ov-trend .line { fill: none; stroke: var(--ring); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .ov-trend .area { fill: var(--ring); opacity: .08; stroke: none; }
+  .ov-empty { padding: 18px 0; font-size: 13px; color: var(--muted); }
+  .ov-list { display: flex; flex-direction: column; gap: 10px; }
+  .ov-it { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); }
+  .ov-it svg { width: 16px; height: 16px; stroke-width: 1.75; color: var(--slate); flex-shrink: 0; }
+  .ov-it span { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ov-badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 8px;
+    color: var(--red); background: rgba(239,68,68,.12); box-shadow: inset 0 0 0 1px rgba(239,68,68,.28);
+  }
+  .ov-badge.ok { color: var(--muted); background: rgba(226,232,255,.05); box-shadow: none; }
+  .ov-badge svg { width: 16px; height: 16px; }
+  .ov-clear { font-size: 14px; color: var(--slate); padding: 4px 2px 2px; }
+  .ov-att-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid rgba(226,232,255,.07); }
+  .ov-att-row:first-child { border-top: none; }
+  .ov-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(226,232,255,.06); color: #c3c9e6; flex-shrink: 0; }
+  .ov-ic svg { width: 18px; height: 18px; stroke-width: 1.75; }
+  .ov-tx { flex: 1; min-width: 0; font-size: 14px; color: var(--text); }
+  .ov-tx small { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-item.snav-nobar { row-gap: 0; }
+  /* Attention count: same box as the "Needs attention" badge (red text, red tint, red ring) */
+  .snav-val.ov-alert,
+  .sidebar-item.snav.active .snav-val.ov-alert,
+  .sidebar-item.snav:hover .snav-val.ov-alert {
+    display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 8px; box-sizing: border-box;
+    border-radius: 8px; color: var(--red); font-size: 12px; font-weight: 600; line-height: 1;
+    background: rgba(239,68,68,.12); box-shadow: inset 0 0 0 1px rgba(239,68,68,.28);
+  }
+  @media (max-width: 900px) {
+    .ov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-tiles { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .ov { padding: 12px 12px 90px; }
+    .ov-strip { grid-template-columns: 1fr; }
+    .ov-net { flex-direction: column; align-items: stretch; gap: 8px; }
+    .ov-actions .ov-live { margin-left: 0; }
+  }
+
+  /* Collapsed rail: a red line under the Dashboard icon while something needs attention
+     (the count badge is hidden there; the other items show their status bars the same way) */
+  body:not(.sidebar-expanded) .sidebar-item.snav-nobar:has(.ov-alert)::after {
+    content: ''; flex-basis: 100%; height: 3px; border-radius: 2px; background: var(--red);
+  }
+  /* Collapsed rail shows only the red line, never the count box */
+  body:not(.sidebar-expanded) .sidebar-item.snav .snav-val.ov-alert { display: none; }
+
+  /* Double-click toggles the sidebar; don't let it select text */
+  .sidebar { -webkit-user-select: none; user-select: none; }
+
+  /* Compact strip: the ring's drawn circle spans the same height as the value + sub text
+     (measured: text ink 33–61 px in a 64 px card; a 32 px ring centered 1 px high lands on 33–61) */
+  .metric-card .usage-ring { width: 32px; height: 32px; transform: translateY(-1px); }
+  .metric-card .usage-ring .ring-pct { font-size: 8px; }
+
+  /* Metric strip labels and sub-lines */
+  .metric-label, .metric-sub { color: #9FA8CC; }
+
+  /* From 1300 px up: the card icon leaves the label line and sits at the start of the row, a bit larger */
+  @media (min-width: 1300px) {
+    .metrics-strip .metric-card { position: relative; padding-left: 44px; }
+    .metrics-strip .metric-label svg {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; stroke-width: 1.75;
+    }
+  }

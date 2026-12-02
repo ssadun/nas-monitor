@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAS Monitor — Overview Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --bg:#0d0f14; --text:#e2e8ff; --idle:#c3c9e6; --muted:#737b9f; --track:rgba(226,232,255,.08); --line:rgba(226,232,255,.07);
+          --green:#22c55e; --orange:#f97316; --red:#ef4444; --yellow:#eab308; --accent:#4f8ef7; --lav:#8b5cf6; --glass:rgba(28,32,48,.55); --faint:rgba(226,232,255,.06); }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:40px; background:var(--bg); color:var(--text); font:14px/1.45 Inter,system-ui,sans-serif; min-height:100vh;
+    background-image:radial-gradient(800px 500px at 85% 0%, rgba(79,142,247,.10), transparent 70%), radial-gradient(600px 500px at 0% 100%, rgba(124,58,237,.08), transparent 70%); }
+  h1 { font-size:20px; font-weight:600; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 36px; max-width:780px; }
+  h2 { font-size:15px; font-weight:600; margin:0 0 4px; }
+  .why { color:var(--muted); font-size:13px; margin:0 0 14px; max-width:760px; }
+  .frame { max-width:980px; margin-bottom:48px; padding:24px; border-radius:18px; background:rgba(13,15,20,.5); }
+  svg.lucide { width:18px; height:18px; stroke-width:1.75; flex-shrink:0; }
+  .card { background:var(--glass); backdrop-filter:blur(24px) saturate(180%); border-radius:14px; padding:18px 20px; }
+  .lbl { font-size:12px; color:var(--muted); letter-spacing:.4px; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .mono { font-family:ui-monospace,'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+  .muted { color:var(--muted); } .o{color:var(--orange)} .r{color:var(--red)} .g{color:var(--green)} .y{color:var(--yellow)} .l{color:var(--lav)}
+  .btn { font:inherit; font-size:13px; color:var(--idle); background:var(--faint); border:none; border-radius:8px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
+  .btn:hover { background:rgba(226,232,255,.1); color:var(--text); }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .live i { width:6px; height:6px; border-radius:50%; background:var(--green); }
+  .head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:18px; }
+  .head b { font-size:18px; font-weight:600; letter-spacing:-.2px; }
+  /* attention rows */
+  .att { display:flex; flex-direction:column; }
+  .att .r1 { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
+  .att .r1:first-child { border-top:none; }
+  .att .ic { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--faint); }
+  .att .tx { flex:1; min-width:0; } .att .tx small { display:block; color:var(--muted); font-size:12px; }
+  .ok { display:flex; align-items:center; gap:10px; color:var(--idle); }
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .st .v { font-size:22px; font-weight:600; letter-spacing:-.3px; margin:4px 0 2px; }
+  .st .s { font-size:12px; color:var(--muted); }
+  .bar { height:4px; border-radius:2px; background:var(--track); overflow:hidden; margin-top:10px; } .bar i { display:block; height:100%; border-radius:2px; }
+  /* bento */
+  .bento { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .c-a{grid-column:span 4} .c-b{grid-column:span 2} .c-c{grid-column:span 3} .c-d{grid-column:span 3}
+  .big { font-size:40px; font-weight:600; letter-spacing:-1px; line-height:1; }
+  .spark { width:100%; height:64px; display:block; }
+  .list { display:flex; flex-direction:column; gap:10px; }
+  .list .it { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--idle); }
+  .list .it span:last-child { margin-left:auto; color:var(--muted); font-size:12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  /* briefing */
+  .brief { font-size:22px; line-height:1.4; letter-spacing:-.3px; color:var(--idle); max-width:760px; margin:0 0 22px; font-weight:400; }
+  .brief b { color:var(--text); font-weight:500; }
+  .two { display:grid; grid-template-columns:1.4fr 1fr; gap:12px; }
+  @media (max-width:760px){ .stats{grid-template-columns:repeat(2,1fr)} .bento{grid-template-columns:1fr} .c-a,.c-b,.c-c,.c-d{grid-column:auto} .two{grid-template-columns:1fr} body{padding:20px} }
+</style>
+</head>
+<body>
+<h1>Overview Options</h1>
+<p class="lead">A landing page that answers one question: is anything asking for my attention? The top strip (CPU, memory, disk, network) stays as it is on every tab, so none of these repeat it. Data is what the app already has: 36 containers, 2 stopped, 3 image updates, disk at 74%, the last 20 disk snapshots, and the prune / image-update logs.</p>
+
+<!-- A -->
+<h2>A · Attention First</h2>
+<p class="why">A short list of things to deal with sits at the top, each with its own action. Below it four calm numbers and the disk trend. When nothing needs you, the list collapses to one line.</p>
+<div class="frame">
+  <div class="head"><b>Overview</b><span class="live"><i></i>Updated 11:03 · 3s</span></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="lbl"><i data-lucide="bell"></i>Needs attention · 3</div>
+    <div class="att">
+      <div class="r1"><div class="ic o"><i data-lucide="circle-pause"></i></div><div class="tx">2 containers stopped<small class="mono">claude-devtools, claude-playwright</small></div><button class="btn">Start</button></div>
+      <div class="r1"><div class="ic l"><i data-lucide="arrow-up-circle"></i></div><div class="tx">3 image updates available<small class="mono">plex, sonarr, jellyfin · checked 02:00</small></div><button class="btn">Review</button></div>
+      <div class="r1"><div class="ic o"><i data-lucide="hard-drive"></i></div><div class="tx">Disk at 74%<small class="mono">1.0 TB free · about 41 days at the current pace</small></div><button class="btn">Open Disk</button></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="card st"><div class="lbl">Containers</div><div class="v mono">33 / 36</div><div class="s">running</div><div class="bar"><i style="width:92%;background:#c3c9e6"></i></div></div>
+    <div class="card st"><div class="lbl">Uptime</div><div class="v mono">15h 3m</div><div class="s">next shutdown 02:00</div></div>
+    <div class="card st"><div class="lbl">Last Prune</div><div class="v mono">6 days</div><div class="s">reclaimed 2.1 GB</div></div>
+    <div class="card st"><div class="lbl">Updates Checked</div><div class="v mono">09:00</div><div class="s">daily, fixed time</div></div>
+  </div>
+</div>
+
+<!-- B -->
+<h2>B · Bento Tiles</h2>
+<p class="why">One big status tile, then tiles of different sizes: disk trend, updates, recent activity, quick actions. More visual, less list-like. Best on a wide screen, stacks on mobile.</p>
+<div class="frame">
+  <div class="head"><b>Overview</b><span class="live"><i></i>Live · 3s</span></div>
+  <div class="bento">
+    <div class="card c-a" style="display:flex;gap:28px;align-items:center">
+      <div><div class="lbl">Status</div><div class="big o">2</div><div class="muted" style="margin-top:6px">need attention</div></div>
+      <div class="list" style="flex:1">
+        <div class="it"><i data-lucide="circle-pause" class="o"></i>Stopped containers<span class="mono">2</span></div>
+        <div class="it"><i data-lucide="arrow-up-circle" class="l"></i>Image updates<span class="mono">3</span></div>
+        <div class="it"><i data-lucide="heart-pulse" class="g"></i>Unhealthy<span class="mono">0</span></div>
+        <div class="it"><i data-lucide="check-circle-2" class="g"></i>Running<span class="mono">33 / 36</span></div>
+      </div>
+    </div>
+    <div class="card c-b"><div class="lbl">Quick Actions</div>
+      <div class="chips"><button class="btn">Check Updates</button><button class="btn">Prune</button><button class="btn">New Compose</button><button class="btn">Restart Stopped</button></div>
+    </div>
+    <div class="card c-c"><div class="lbl"><i data-lucide="hard-drive"></i>Disk · 20 snapshots</div>
+      <div style="display:flex;align-items:baseline;gap:8px"><div class="big" style="font-size:30px">74%</div><span class="muted mono" style="font-size:12px">+0.6 pt this week</span></div>
+      <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none"><path d="M0 52 L30 51 L60 49 L90 49 L120 46 L150 45 L180 40 L210 38 L240 33 L270 29 L300 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M0 52 L30 51 L60 49 L90 49 L120 46 L150 45 L180 40 L210 38 L240 33 L270 29 L300 24 L300 64 L0 64 Z" fill="rgba(249,115,22,.08)"/></svg>
+    </div>
+    <div class="card c-d"><div class="lbl">Recent Activity</div>
+      <div class="list">
+        <div class="it"><i data-lucide="archive-x"></i>Prune finished<span>6 days ago</span></div>
+        <div class="it"><i data-lucide="arrow-up-circle"></i>Update check · 3 found<span>09:00</span></div>
+        <div class="it"><i data-lucide="rotate-cw"></i>homepage restarted<span>08:10</span></div>
+        <div class="it"><i data-lucide="power"></i>NAS booted<span>08:00</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- C -->
+<h2>C · Morning Briefing</h2>
+<p class="why">Starts with one plain sentence that sums up the NAS, like a status line you read in two seconds. Underneath, the details only for the parts that are not fine. Calmest of the three, least dashboard-like.</p>
+<div class="frame">
+  <div class="head"><b>Overview</b><span class="live"><i></i>Live · 3s</span></div>
+  <p class="brief"><b>33 of 36 containers</b> are running. <b class="o">2 are stopped</b> and <b class="l">3 image updates</b> are waiting. Disk is at <b class="o">74%</b>, about <b>41 days</b> from full at the current pace. Up for 15 hours.</p>
+  <div class="two">
+    <div class="card"><div class="lbl">To Do</div>
+      <div class="att">
+        <div class="r1"><div class="ic o"><i data-lucide="circle-pause"></i></div><div class="tx">Start claude-devtools<small>stopped since 02:00</small></div><button class="btn">Start</button></div>
+        <div class="r1"><div class="ic o"><i data-lucide="circle-pause"></i></div><div class="tx">Start claude-playwright<small>stopped since 02:00</small></div><button class="btn">Start</button></div>
+        <div class="r1"><div class="ic l"><i data-lucide="arrow-up-circle"></i></div><div class="tx">Pull 3 image updates<small class="mono">plex, sonarr, jellyfin</small></div><button class="btn">Review</button></div>
+      </div>
+    </div>
+    <div class="card"><div class="lbl"><i data-lucide="hard-drive"></i>Disk · Last 20 Snapshots</div>
+      <svg class="spark" style="height:90px" viewBox="0 0 300 90" preserveAspectRatio="none"><path d="M0 74 L30 72 L60 70 L90 70 L120 64 L150 62 L180 54 L210 50 L240 42 L270 36 L300 28" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <div class="s muted mono" style="margin-top:8px;font-size:12px">2.6 TB of 3.6 TB · 1.0 TB free</div>
+    </div>
+  </div>
+</div>
+<script>lucide.createIcons();</script>
+</body>
+</html>

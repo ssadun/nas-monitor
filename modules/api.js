@@ -18,6 +18,7 @@ let _updateAppSettings = () => {};
 let _disk = null;
 let _prune = null;
 let _imageUpdates = null;
+let _metricsHistory = null;
 let _auth = null;
 let _formatBytes = (b) => String(b);
 let _DOCKER = '';
@@ -37,6 +38,7 @@ function setDependencies(deps = {}) {
   if (deps.disk)               _disk               = deps.disk;
   if (deps.prune)              _prune              = deps.prune;
   if (deps.imageUpdates)       _imageUpdates       = deps.imageUpdates;
+  if (deps.metricsHistory)     _metricsHistory     = deps.metricsHistory;
   if (deps.auth)               _auth               = deps.auth;
   if (deps.formatBytes)        _formatBytes        = deps.formatBytes;
   if (deps.DOCKER)             _DOCKER             = deps.DOCKER;
@@ -221,12 +223,79 @@ function handlePruneLog(req, res) {
   }
 }
 
+// ─── /api/overview ───────────────────────────────────────────────────────────
+// Everything the Overview page needs that the live SSE stream does not carry.
+
+const AUDIT_LABELS = {
+  compose_create: 'Compose created', image_pull: 'Image pulled',
+  settings_change: 'Settings changed', credentials_change: 'Credentials changed',
+};
+const AUDIT_ICONS = { compose_create: 'file-plus', image_pull: 'arrow-up-circle', settings_change: 'settings', credentials_change: 'key-round' };
+
+function readLines(file, maxBytes = 256 * 1024) {
+  try {
+    const st = fs.statSync(file);
+    const fd = fs.openSync(file, 'r');
+    const len = Math.min(st.size, maxBytes);
+    const buf = Buffer.alloc(len);
+    fs.readSync(fd, buf, 0, len, st.size - len);
+    fs.closeSync(fd);
+    return buf.toString('utf8').split('\n').filter(Boolean);
+  } catch { return []; }
+}
+
+// Last finished prune: time of the "=== Done" line and the first "Total reclaimed space" of that run.
+function lastPrune() {
+  const lines = readLines(_prune.PRUNE_LOG_FILE);
+  let doneAt = -1;
+  for (let i = lines.length - 1; i >= 0; i--) if (lines[i].includes('=== Done')) { doneAt = i; break; }
+  if (doneAt < 0) return null;
+  let start = 0;
+  for (let i = doneAt; i >= 0; i--) if (lines[i].includes('=== Prune started') || lines[i].includes('=== Scheduled auto-prune')) { start = i; break; }
+  const ts = Date.parse((lines[doneAt].match(/^\[([^\]]+)\]/) || [])[1]);
+  const reclaimed = lines.slice(start, doneAt).map((l) => (l.match(/Total reclaimed space:\s*(.+)$/) || [])[1]).find(Boolean) || null;
+  return Number.isFinite(ts) ? { at: ts, reclaimed } : null;
+}
+
+function handleOverview(req, res) {
+  const state = _imageUpdates.readState();
+  const scan = state.lastScan || null;
+  const cache = _getCache() || {};
+  const events = [];
+
+  for (const line of readLines(path.join(__dirname, '..', 'logs', 'audit.log')).slice(-200)) {
+    try {
+      const e = JSON.parse(line);
+      if (!AUDIT_LABELS[e.action]) continue;
+      const at = Date.parse(e.timestamp);
+      if (Number.isFinite(at)) events.push({ at, icon: AUDIT_ICONS[e.action], text: AUDIT_LABELS[e.action] + (e.status && e.status !== 'success' ? ' (failed)' : '') });
+    } catch { /* skip malformed line */ }
+  }
+  if (typeof state.lastRun === 'number' && state.lastRun > 0) {
+    events.push({ at: state.lastRun, icon: 'arrow-up-circle', text: scan ? `Update check · ${scan.updates.length} found` : 'Update check' });
+  }
+  const prune = lastPrune();
+  if (prune) events.push({ at: prune.at, icon: 'archive-x', text: 'Prune finished' + (prune.reclaimed ? ` · ${prune.reclaimed} reclaimed` : '') });
+  const up = cache.summary && cache.summary.uptimeSeconds;
+  if (up) events.push({ at: Date.now() - up * 1000, icon: 'power', text: 'NAS booted' });
+  events.sort((a, b) => b.at - a.at);
+
+  jsonOk(res, {
+    imageUpdates: scan ? { at: scan.at, checked: scan.checked, updates: scan.updates } : null,
+    lastCheckAt: state.lastRun || null,
+    prune,
+    disk: _metricsHistory ? _metricsHistory.diskTrend() : { points: [], changeWeekPt: null, daysUntilFull: null },
+    activity: events.slice(0, 5),
+  });
+}
+
 // ─── /api/image-updates ──────────────────────────────────────────────────────
 
 async function handleImageUpdateScan(req, res, reqUser) {
   _imageUpdates.appendLog([`USER SCAN  user=${reqUser || 'unknown'}`]);
   try {
     const data = await _imageUpdates.scanUpdates();
+    _imageUpdates.recordScan(data);
     const updates = data.filter(r => r.updateAvailable).length;
     const errors = data.filter(r => r.error).length;
     _imageUpdates.appendLog([`SCAN OK    ${data.length} images checked, ${updates} updates, ${errors} errors`]);
@@ -653,6 +722,7 @@ async function handleApi(req, res, url, reqUser, { saveSettingsFile, prune, CRED
     await handleDiskHistoryDelete(req, res, id, reqUser); return true;
   }
   if (pathname.startsWith('/api/logs/'))                                { const id = pathname.split('/')[3]; handleLogs(req, res, id); return true; }
+  if (pathname === '/api/overview' && method === 'GET')                { handleOverview(req, res); return true; }
   if (pathname === '/api/prune/scan')                                   { await handlePruneScan(req, res); return true; }
   if (pathname === '/api/prune/run' && method === 'POST')               { await handlePruneRun(req, res, reqUser); return true; }
   if (pathname === '/api/prune/log')                                    { handlePruneLog(req, res); return true; }

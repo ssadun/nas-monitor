@@ -26,21 +26,18 @@ function renderSummary() {
   const totalCpu = cpus.reduce((a,b)=>a+b,0);
   const cpuPct = Math.min(totalCpu, 100);
   el('s-cpu').textContent = avgCpu + '%';
-  el('s-cpu').className = 'metric-value ' + cpuColor(parseFloat(avgCpu));
+  el('s-cpu').className = 'metric-value ' + usageState(parseFloat(avgCpu) || 0);
   el('s-cpu-bar').style.width = cpuPct + '%';
   el('s-cpu-sub').textContent = `Load: ${(s.load1||0).toFixed(2)} ${(s.load5||0).toFixed(2)} ${(s.load15||0).toFixed(2)}`;
 
-  // Mem (System Mem pie)
+  // Mem (System Mem ring)
   if (s.memTotal) {
     const usedPct = (s.memUsed / s.memTotal * 100);
-    const avPct   = (s.memAvail / s.memTotal * 100);
-    const memColor = usedPct >= 90 ? 'red' : usedPct >= 70 ? 'orange' : 'green';
-    const usedGb = (s.memUsed / (1024 ** 3)).toFixed(1);
-    const totalGb = (s.memTotal / (1024 ** 3)).toFixed(1);
-    el('s-sysmem').textContent = `${usedGb} GB`;
-    el('s-sysmem').className = 'metric-value ' + memColor;
-    el('s-sysmem-sub').textContent = `${totalGb} GB · ${usedPct.toFixed(1)}%`;
-    drawMemPie(usedPct / 100, memColor);
+    const state = usageState(usedPct);
+    el('s-sysmem').textContent = `${(s.memUsed / (1024 ** 3)).toFixed(1)} GB`;
+    el('s-sysmem').className = 'metric-value ' + state;
+    el('s-sysmem-sub').textContent = `of ${(s.memTotal / (1024 ** 3)).toFixed(1)} GB`;
+    setRing('s-sysmem-ring', usedPct, state);
   }
 
   // Uptime
@@ -52,15 +49,16 @@ function renderSummary() {
   // Disk
   if (s.diskTotal > 0) {
     const diskPct = (s.diskUsed / s.diskTotal * 100);
-    const diskColor = diskPct >= 90 ? 'red' : diskPct >= 70 ? 'orange' : 'yellow';
-    el('s-disk').textContent = fmtBytes(s.diskUsed);
-    el('s-disk').className = 'metric-value ' + diskColor;
-    el('s-disk-sub').textContent = fmtBytes(s.diskTotal) + ' · ' + diskPct.toFixed(1) + '%';
-    drawDiskPie(diskPct / 100, diskColor);
+    const state = usageState(diskPct);
+    el('s-disk').textContent = fmtBytesSp(s.diskUsed);
+    el('s-disk').className = 'metric-value ' + state;
+    el('s-disk-sub').textContent = 'of ' + fmtBytesSp(s.diskTotal);
+    setRing('s-disk-ring', diskPct, state);
   } else {
     el('s-disk').textContent = '–';
+    el('s-disk').className = 'metric-value';
     el('s-disk-sub').textContent = 'no volumes';
-    drawDiskPie(0, 'text3');
+    setRing('s-disk-ring', 0, 'ok');
   }
 
   // Network summary sparkline
@@ -140,98 +138,20 @@ function drawSummaryNwSparkline() {
   drawLine(summaryNwTx, 'rgb(139,92,246)');    // --lavender
 }
 
-function drawDiskPie(fraction, colorName) {
-  const canvas = el('s-disk-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  const cx = W / 2, cy = H / 2, r = (Math.min(W, H) / 2) - 2;
-
-  const colorMap = {
-    green:  'rgb(34,197,94)',
-    red:    'rgb(239,68,68)',
-    orange: 'rgb(249,115,22)',
-    yellow: 'rgb(234,179,8)',
-    text3:  'rgb(84,91,122)',
-  };
-  const usedColor = colorMap[colorName] || colorMap.green;
-  const freeColor = 'rgba(42,47,74,0.8)';
-
-  ctx.clearRect(0, 0, W, H);
-
-  const startAngle = -Math.PI / 2; // start from top
-  const usedAngle  = fraction * 2 * Math.PI;
-
-  // Free slice
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.arc(cx, cy, r, startAngle + usedAngle, startAngle + 2 * Math.PI);
-  ctx.closePath();
-  ctx.fillStyle = freeColor;
-  ctx.fill();
-
-  // Used slice
-  if (fraction > 0) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, startAngle, startAngle + usedAngle);
-    ctx.closePath();
-    ctx.fillStyle = usedColor;
-    ctx.fill();
+// Usage rings and values: green under 50%, yellow 50–80%, red from 80%
+function usageState(pct) { return pct >= 80 ? 'crit' : pct >= 50 ? 'warn' : 'ok'; }
+function fmtBytesSp(b) { return fmtBytes(b).replace(/(\d)([A-Z])/, '$1 $2'); }
+function setRing(id, pct, state) {
+  const box = el(id);
+  if (!box) return;
+  if (!box.firstChild) {
+    box.innerHTML = '<svg viewBox="0 0 44 44"><circle class="ring-track" cx="22" cy="22" r="17"/><circle class="ring-fill" cx="22" cy="22" r="17"/></svg><span class="ring-pct"></span>';
   }
-
-  // Thin border ring
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-  ctx.strokeStyle = 'rgba(42,47,74,0.5)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-}
-
-function drawMemPie(fraction, colorName) {
-  const canvas = el('s-sysmem-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-  const cx = W / 2, cy = H / 2, r = (Math.min(W, H) / 2) - 2;
-
-  const colorMap = {
-    green:  'rgb(34,197,94)',
-    orange: 'rgb(249,115,22)',
-    red:    'rgb(239,68,68)',
-  };
-  const usedColor = colorMap[colorName] || colorMap.green;
-  const freeColor = 'rgba(42,47,74,0.8)';
-
-  ctx.clearRect(0, 0, W, H);
-
-  const startAngle = -Math.PI / 2;
-  const usedAngle  = fraction * 2 * Math.PI;
-
-  // Free slice
-  ctx.beginPath();
-  ctx.moveTo(cx, cy);
-  ctx.arc(cx, cy, r, startAngle + usedAngle, startAngle + 2 * Math.PI);
-  ctx.closePath();
-  ctx.fillStyle = freeColor;
-  ctx.fill();
-
-  // Used slice
-  if (fraction > 0) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, startAngle, startAngle + usedAngle);
-    ctx.closePath();
-    ctx.fillStyle = usedColor;
-    ctx.fill();
-  }
-
-  // Thin border ring
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-  ctx.strokeStyle = 'rgba(42,47,74,0.5)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  const C = 2 * Math.PI * 17;
+  const fill = box.querySelector('.ring-fill');
+  fill.style.strokeDasharray = `${C * Math.min(Math.max(pct, 0), 100) / 100} ${C}`;
+  box.className = 'usage-ring ' + state;
+  box.querySelector('.ring-pct').textContent = Math.round(pct) + '%';
 }
 
 function isComposeBacked(container) {
@@ -1492,7 +1412,43 @@ function handleComposeSaveShortcut(e) {
 }
 
 el('log-modal').addEventListener('click', e => { if (e.target === el('log-modal')) closeLogModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeLogModal(); closePruneModal(); closePruneLogModal(); if (!_actionPending) closeActionModal(); closeCDetailModal(); closeConsoleModal(); closeNewComposeModal(); closeImageUpdatesModal(); closeImageUpdateLogModal(); } });
+// Escape closes only the topmost open dialog (confirmations sit above the dialogs that opened them).
+// Progress terminals are skipped on purpose: they belong to a running pull / scan.
+const ESC_CLOSE_ORDER = [
+  ['action-modal', () => { if (!_actionPending) closeActionModal(); }],
+  ['net-delete-modal', () => closeNetworkDeleteModal()],
+  ['compose-dismiss-modal', () => closeComposeDismissModal()],
+  ['archive-delete-confirm-modal', () => closeArchiveDeleteModal()],
+  ['restore-confirm-modal', () => closeRestoreConfirmModal()],
+  ['prune-log-modal', () => closePruneLogModal()],
+  ['imgupdate-log-modal', () => closeImageUpdateLogModal()],
+  ['log-modal', () => closeLogModal()],
+  ['console-modal', () => closeConsoleModal()],
+  ['cdetail-modal', () => closeCDetailModal()],
+  ['newcompose-modal', () => closeNewComposeModal()],
+  ['archivebrowser-modal', () => closeArchiveBrowserModal()],
+  ['imgupdate-modal', () => closeImageUpdatesModal()],
+  ['prune-modal', () => closePruneModal()],
+  ['volmgr-backdrop', () => closeDockerVolumesModal()],
+  ['netmgr-backdrop', () => closeNetworkMgr()],
+  ['catmgr-backdrop', () => closeCatMgr()],
+  ['settings-backdrop', () => closeSettingsModal()],
+  ['creds-backdrop', () => closeCredentialsModal()],
+  ['modal', () => closeModal()],
+];
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  for (const id of ['pull-progress-modal', 'disk-scan-progress-modal']) {
+    const n = document.getElementById(id);
+    if (n && (n.classList.contains('open') || n.classList.contains('show'))) return;
+  }
+  for (const [id, close] of ESC_CLOSE_ORDER) {
+    const n = document.getElementById(id);
+    if (!n || !n.classList.contains('open')) continue;
+    if (id === 'console-modal' && n.contains(e.target)) return; // Esc belongs to the terminal (vim, less …)
+    close(); e.preventDefault(); return;
+  }
+});
 document.addEventListener('keydown', handleComposeSaveShortcut);
 el('newcompose-modal').addEventListener('click', e => { if (e.target === el('newcompose-modal')) return; });
 
@@ -1500,7 +1456,9 @@ el('newcompose-modal').addEventListener('click', e => { if (e.target === el('new
 // ─── Main render ──────────────────────────────────────────────────────────────
 function render() {
   renderSummary();
-  if (currentTab === 'containers') renderContainers();
+  if (typeof updateOverviewBadge === 'function') updateOverviewBadge();
+  if (currentTab === 'overview') renderOverview();
+  else if (currentTab === 'containers') renderContainers();
   else if (currentTab === 'network') renderNetwork();
   else if (currentTab === 'categories') renderCategories();
   else renderProcesses();

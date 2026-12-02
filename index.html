@@ -113,7 +113,7 @@ if ('serviceWorker' in navigator) {
   <div class="log-modal" style="width:900px;max-width:96vw;">
     <div class="log-modal-header">
       <div class="log-modal-title">
-        <i data-lucide="arrow-up-circle" style="width:16px;height:16px;stroke-width:2;vertical-align:middle;margin-right:6px;color:var(--lavender);"></i>
+        <i data-lucide="arrow-up-circle" style="width:16px;height:16px;stroke-width:2;vertical-align:middle;margin:0 6px 0 6px;color:var(--lavender);"></i>
         <span style="color:var(--white);">Docker Image Updates</span>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
@@ -405,9 +405,9 @@ if ('serviceWorker' in navigator) {
     <div class="metric-card sysmem" style="flex:15 1 120px;" onclick="switchTab('processes')">
       <div class="metric-label"><i data-lucide="memory-stick" style="color:var(--green)"></i>SYSTEM MEM</div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <canvas id="s-sysmem-canvas" width="35" height="35" style="display:block;width:35px;height:35px;flex-shrink:0;"></canvas>
+        <div class="usage-ring neutral" id="s-sysmem-ring"></div>
         <div>
-          <div class="metric-value green" id="s-sysmem">–</div>
+          <div class="metric-value neutral" id="s-sysmem">–</div>
           <div class="metric-sub" id="s-sysmem-sub">–</div>
         </div>
       </div>
@@ -415,9 +415,9 @@ if ('serviceWorker' in navigator) {
     <div class="metric-card disk" style="flex:15 1 120px;" onclick="switchTab('disk')">
       <div class="metric-label"><i data-lucide="hard-drive" style="color:var(--yellow)"></i>Disk Usage</div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <canvas id="s-disk-canvas" width="35" height="35" style="display:block;width:35px;height:35px;flex-shrink:0;"></canvas>
+        <div class="usage-ring neutral" id="s-disk-ring"></div>
         <div>
-          <div class="metric-value" id="s-disk">–</div>
+          <div class="metric-value neutral" id="s-disk">–</div>
           <div class="metric-sub" id="s-disk-sub">–</div>
         </div>
       </div>
@@ -454,19 +454,22 @@ if ('serviceWorker' in navigator) {
   <div class="sidebar-nav">
     <div class="sidebar-section">
       <div class="snav-live"><i></i><span id="snav-live-text">Live · 3s</span></div>
-      <button class="sidebar-item snav" data-tab="containers" data-icon="box" data-idle-color="#c3c9e6" data-active-color="#4f8ef7" onclick="switchTabFromSidebar('containers')">
+      <button class="sidebar-item snav snav-nobar" data-tab="overview" data-icon="gauge" data-idle-color="#c3c9e6" data-active-color="#ef4444" onclick="sidebarItemClick('overview')">
+        <span class="sidebar-item-text">Dashboard</span><span class="snav-val" id="snav-overview">–</span>
+      </button>
+      <button class="sidebar-item snav" data-tab="containers" data-icon="box" data-idle-color="#c3c9e6" data-active-color="#4f8ef7" onclick="sidebarItemClick('containers')">
         <span class="sidebar-item-text">Containers</span><span class="snav-val" id="snav-containers">–</span>
         <span class="snav-bar"><i id="snav-containers-bar"></i></span>
       </button>
-      <button class="sidebar-item snav" data-tab="processes" data-icon="cpu" data-idle-color="#c3c9e6" data-active-color="#22c55e" onclick="switchTabFromSidebar('processes')">
+      <button class="sidebar-item snav" data-tab="processes" data-icon="cpu" data-idle-color="#c3c9e6" data-active-color="#22c55e" onclick="sidebarItemClick('processes')">
         <span class="sidebar-item-text">Processes</span><span class="snav-val" id="snav-processes">–</span>
         <span class="snav-bar"><i id="snav-processes-bar"></i></span>
       </button>
-      <button class="sidebar-item snav" data-tab="disk" data-icon="hard-drive" data-idle-color="#c3c9e6" data-active-color="#eab308" onclick="switchTabFromSidebar('disk')">
+      <button class="sidebar-item snav" data-tab="disk" data-icon="hard-drive" data-idle-color="#c3c9e6" data-active-color="#eab308" onclick="sidebarItemClick('disk')">
         <span class="sidebar-item-text">Disk</span><span class="snav-val" id="snav-disk">–</span>
         <span class="snav-bar"><i id="snav-disk-bar"></i></span>
       </button>
-      <button class="sidebar-item snav" data-tab="network" data-icon="network" data-idle-color="#c3c9e6" data-active-color="#8b5cf6" onclick="switchTabFromSidebar('network')">
+      <button class="sidebar-item snav" data-tab="network" data-icon="network" data-idle-color="#c3c9e6" data-active-color="#8b5cf6" onclick="sidebarItemClick('network')">
         <span class="sidebar-item-text">Network</span><span class="snav-val" id="snav-network">–</span>
         <span class="snav-bar"><i id="snav-network-bar"></i></span>
       </button>
@@ -501,6 +504,9 @@ if ('serviceWorker' in navigator) {
 <!-- Mobile bottom tab bar (only visible at mobile widths). Parent tabs (Docker,
      Network, More) reveal their sub-items as a floating popup above the bar. -->
 <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Primary navigation">
+  <button class="mobile-bottom-nav-btn" id="mobnav-overview" data-tab="overview" onclick="closeMobileNavPopups(); switchTab('overview')">
+    <i data-lucide="gauge"></i><span>Dashboard</span>
+  </button>
   <!-- Docker — parent with popup submenu -->
   <div class="mobile-nav-parent" id="mobnav-docker-parent">
     <button class="mobile-bottom-nav-btn" id="mobnav-containers" data-tab="containers" onclick="openMobileNavPopup('docker', event, 'containers')">
@@ -551,7 +557,24 @@ if ('serviceWorker' in navigator) {
 
 <main>
   <!--  CONTAINERS TAB  -->
-  <div class="tab-panel active" id="tab-containers">
+  <div class="tab-panel active" id="tab-overview">
+    <div class="ov">
+      <div class="ov-head">
+        <b>Dashboard</b>
+        <span class="ov-actions">
+          <button class="folder-nav-btn" onclick="openImageUpdatesModal()">Check Updates</button>
+          <button class="folder-nav-btn" onclick="openPruneModal()">Prune</button>
+          <button class="folder-nav-btn" onclick="openNewComposeModal()">New Compose</button>
+          <span class="ov-live"><i></i><span id="ov-updated">Live</span></span>
+        </span>
+      </div>
+      <div class="ov-strip" id="ov-strip"></div>
+      <div class="ov-tiles" id="ov-tiles"></div>
+      <div class="ov-attention" id="ov-attention"></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-containers">
     <div class="container-toolbar">
       <button class="toolbar-btn expand" id="expand-all-btn" onclick="toggleAllContainers()"><i data-lucide="arrow-up-down" style="width:14px;height:14px;stroke-width:2;"></i><span>Expand All</span></button>
       <div class="container-bulk-bar" id="container-bulk-bar" style="display:none;">
@@ -1003,6 +1026,7 @@ if ('serviceWorker' in navigator) {
 <script src="/ui/volumes-ui.js"></script>
 <script src="/ui/networks-ui.js"></script>
 <script src="/ui/image-updates-ui.js"></script>
+<script src="/ui/overview-ui.js"></script>
 <script src="/ui/state.js"></script>
 <script src="/ui/menu-ui.js"></script>
 <script src="/ui/setting.js"></script>
